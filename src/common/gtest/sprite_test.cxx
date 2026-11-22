@@ -70,7 +70,7 @@ void perform_background_tasks() {}
 class SpriteTest : public ::testing::Test {
    protected:
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
 
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
         ASSERT_EQ(kOk, graphics_init());

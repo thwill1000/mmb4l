@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Thomas Hugo Williams
+ * Copyright (c) 2024-2026 Thomas Hugo Williams
  * License MIT <https://opensource.org/licenses/MIT>
  */
 
@@ -66,7 +66,7 @@ static std::string format_pixels(const uint32_t *pixels, uint32_t width, uint32_
 class GraphicsBlitTest : public ::testing::Test {
    protected:
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
 
         // logger_init("");
         ASSERT_EQ(kOk, graphics_init());
@@ -1417,7 +1417,7 @@ TEST_F(GraphicsBlitTest, GivenInvert_AndHorizontalFlip_AndVerticalFlip_AndTransl
 class GraphicsBlitResizeTest : public ::testing::Test {
    protected:
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         ASSERT_EQ(kOk, graphics_init());
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
 

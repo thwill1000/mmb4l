@@ -29,15 +29,12 @@ protected:
     void SetUp() override {
         LocalIndex = 0;
         TempMemoryIsChanged = false;
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
     }
 
     void TearDown() override {
         EXPECT_EQ(kOk, memory_term());
     }
-
-    static constexpr unsigned int kAvailableHeap =
-            (HEAP_SIZE / PAGESIZE - 1) * PAGESIZE;
 };
 
 TEST_F(MemoryTest, AllocatesZeroedMemoryRoundedToPages) {
@@ -45,7 +42,7 @@ TEST_F(MemoryTest, AllocatesZeroedMemoryRoundedToPages) {
     ASSERT_NE(nullptr, one_byte);
     EXPECT_EQ(0, one_byte[0]);
     EXPECT_EQ(PAGESIZE, UsedHeap());
-    EXPECT_EQ(kAvailableHeap - PAGESIZE, FreeSpaceOnHeap());
+    EXPECT_EQ(MEMORY_DEFAULT_HEAP_SIZE - 2 * PAGESIZE, FreeSpaceOnHeap());
 
     auto *one_page = static_cast<unsigned char *>(GetMemory(PAGESIZE));
     auto *over_one_page = static_cast<unsigned char *>(GetMemory(PAGESIZE + 1));
@@ -60,7 +57,7 @@ TEST_F(MemoryTest, AllocatesZeroedMemoryRoundedToPages) {
     FreeMemory(one_page);
     FreeMemory(over_one_page);
     EXPECT_EQ(0, UsedHeap());
-    EXPECT_EQ(kAvailableHeap, FreeSpaceOnHeap());
+    EXPECT_EQ(MEMORY_DEFAULT_HEAP_SIZE - PAGESIZE, FreeSpaceOnHeap());
 }
 
 TEST_F(MemoryTest, FreeMemoryIgnoresAlreadyFreedBlocks) {
@@ -171,10 +168,43 @@ TEST_F(MemoryTest, ConvertsPeekAndPokeAddressesThroughIntegerParser) {
 }
 
 TEST_F(MemoryTest, EnforcesModuleLifecycle) {
-    EXPECT_EQ(kInternalFault, memory_init());
+    EXPECT_EQ(kInternalFault, memory_init(0));
     EXPECT_EQ(kOk, memory_term());
     EXPECT_EQ(kInternalFault, memory_term());
-    EXPECT_EQ(kOk, memory_init());
+    EXPECT_EQ(kOk, memory_init(0));
+}
+
+TEST_F(MemoryTest, ZeroHeapSizeUsesDefault) {
+    EXPECT_EQ(MEMORY_DEFAULT_HEAP_SIZE, memory_get_heap_size());
+}
+
+TEST_F(MemoryTest, UsesConfiguredHeapSize) {
+    constexpr size_t heap_size = 4 * PAGESIZE;
+    ASSERT_EQ(kOk, memory_term());
+    ASSERT_EQ(kOk, memory_init(heap_size));
+
+    EXPECT_EQ(heap_size, memory_get_heap_size());
+    EXPECT_EQ(heap_size - PAGESIZE, FreeSpaceOnHeap());
+    auto *allocated = static_cast<unsigned char *>(GetMemory(2 * PAGESIZE));
+    ASSERT_NE(nullptr, allocated);
+    EXPECT_EQ(0, reinterpret_cast<uintptr_t>(allocated) % 8);
+    EXPECT_EQ(2 * PAGESIZE, UsedHeap());
+}
+
+TEST_F(MemoryTest, AcceptsMaximumHeapSize) {
+    ASSERT_EQ(kOk, memory_term());
+    ASSERT_EQ(kOk, memory_init(MEMORY_MAX_HEAP_SIZE));
+    EXPECT_EQ(MEMORY_MAX_HEAP_SIZE, memory_get_heap_size());
+}
+
+TEST_F(MemoryTest, RejectsHeapSizesOutsideAllowedPageAlignedRange) {
+    ASSERT_EQ(kOk, memory_term());
+
+    EXPECT_EQ(kInvalidArgument, memory_init(PAGESIZE + 1));
+    EXPECT_EQ(kInvalidArgument, memory_init(MEMORY_MAX_HEAP_SIZE + PAGESIZE));
+    EXPECT_EQ(0, memory_get_heap_size());
+
+    EXPECT_EQ(kOk, memory_init(0));
 }
 
 }  // namespace

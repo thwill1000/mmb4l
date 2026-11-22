@@ -4,7 +4,7 @@ MMBasic for Linux (MMB4L)
 
 memory.h
 
-Copyright 2021-2022 Geoff Graham, Peter Mather and Thomas Hugo Williams.
+Copyright 2021-2026 Geoff Graham, Peter Mather and Thomas Hugo Williams.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
@@ -55,9 +55,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern bool TempMemoryIsChanged;  // Used to prevent unnecessary scanning of strtmp[]
 extern char ProgMemory[];
 
-MmResult memory_init(void);
+MmResult memory_init(size_t heap_size);
 MmResult memory_term(void);
 MmResult memory_clear_heap(void);
+size_t memory_get_heap_size(void);
+void memory_log(void);
 
 void *GetMemory(size_t msize);
 void *GetTempMemory(int NbrBytes);
@@ -71,28 +73,11 @@ uintptr_t get_poke_addr(const char *p);
 uintptr_t get_peek_addr(const char *p);
 void* ReAllocMemory(void* addr, size_t msize);
 
-// RAM parameters
-// ==============
+#define PAGESIZE        256       // the allocation granuality
+#define PAGEBITS        2         // nbr of status bits per page of allocated memory, must be a power of 2
 
-// The virtual address that MMBasic can start using memory.
-// #define RAMBase MMHeap
-
-// The virtual address that marks the end of the RAM allocated to MMBasic.  This must be rounded up to PAGESIZE.
-// This determines maximum amount of RAM that MMBasic can use for program, variables and the heap.
-// MMBasic uses just over 5K of RAM for static variables and needs at least 4K for the stack (6K preferably).
-// So, using a chip with 32KB, RAMALLOC could be set to RAMBASE + (22 * 1024).
-// However, the PIC32 C compiler provides us with a convenient marker (see diagram above).
-#define RAMEND   (MMHeap + HEAP_SIZE)
-
-// The total amount of memory (in KB) that MMBasic might use.  This must be a constant (ie, not defined in terms of _splim)
-// Used only to declare a static array to track memory use.  It does not consume much RAM so we set it to the largest possible size for the PIC32
-
-// other (minor) memory management parameters
-#define PAGESIZE        256                                         // the allocation granuality
-#define PAGEBITS        2                                           // nbr of status bits per page of allocated memory, must be a power of 2
-
-#define PUSED           1 //0b01                                    // flag that indicates that the page is in use
-#define PLAST           2 //0b10                                    // flag to show that this is the last page in a single allocation
+#define PUSED           1 //0b01  // flag that indicates that the page is in use
+#define PLAST           2 //0b10  // flag to show that this is the last page in a single allocation
 
 #define PAGESPERWORD    ((sizeof(uint32_t) * 8)/PAGEBITS)
 // #define MRoundUp(a)     (((a) + (PAGESIZE - 1)) & (~(PAGESIZE - 1)))// round up to the nearest page size

@@ -327,7 +327,7 @@ class ImageLoadJpgValidationTest : public ::testing::Test {
 protected:
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
     }
@@ -501,7 +501,7 @@ protected:
     char filename[STRINGSIZE];
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
 
@@ -665,7 +665,7 @@ protected:
     char filename[STRINGSIZE];
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
         snprintf_nowarn(filename, sizeof(filename), "/tmp/mmb4l_test_save_jpg_validation_%d.jpg",
@@ -735,7 +735,7 @@ protected:
     char base[STRINGSIZE];
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
         ASSERT_EQ(kOk, graphics_buffer_create(0, 4, 4));
@@ -818,7 +818,7 @@ protected:
     char filename[STRINGSIZE];
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
         snprintf_nowarn(filename, sizeof(filename), "/tmp/mmb4l_test_save_jpg_encode_%d.jpg",
@@ -971,7 +971,7 @@ class ImageJpgGetRowCbTest : public ::testing::Test {
 protected:
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
     }
@@ -1093,7 +1093,7 @@ class ImageDrawBufferTest : public ::testing::Test {
 protected:
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
     }
@@ -1253,7 +1253,7 @@ class ImageLoadPngValidationTest : public ::testing::Test {
 protected:
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
     }
@@ -1358,7 +1358,7 @@ protected:
     }
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         graphics_init();
         OPTIONS_SET_SIMULATE(kSimulateMmb4l);
 

@@ -76,7 +76,7 @@ protected:
         *m_filename = '\0';
         *m_run_args = '\0';
         vartbl_init_called = false;
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         ASSERT_EQ(kOk, InitBasic());
 
         mock_op_add = [](){

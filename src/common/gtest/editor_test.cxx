@@ -117,7 +117,7 @@ protected:
     SyntaxState syntax;
 
     static void SetUpTestSuite() {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
 
         // Initialize command and function token tables (for syntax highlighting)
         commandtbl_init();
