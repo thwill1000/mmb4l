@@ -29,6 +29,7 @@ void MMgetline(int fnbr, char *p) {}
 // Defined in "common/keyboard.c"
 MmResult keyboard_key_down(const SDL_Keysym *keysym) { return kError; }
 MmResult keyboard_key_up(const SDL_Keysym *keysym) { return kError; }
+void keyboard_text_input(const char *text) { (void) text; }
 
 // Defined in "common/program.c"
 char CurrentFile[STRINGSIZE];

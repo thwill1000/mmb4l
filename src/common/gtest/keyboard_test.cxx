@@ -15,6 +15,9 @@ int mod_state = 0x0;
 
 const char* SDL_GetKeyName(SDL_Keycode key) { return NULL; }
 SDL_Keymod SDL_GetModState() { return (SDL_Keymod) mod_state; }
+void keybuf_stub_clear(void);
+int keybuf_stub_count(void);
+char keybuf_stub_get(int index);
 
 }
 
@@ -34,6 +37,70 @@ TEST(KeyboardTest, KeyboardKeyDown_GivenOneKeyDown_AddsKeyToBuffer) {
     EXPECT_EQ('\0', keyboard_get_key(1));
     EXPECT_EQ(0x0, keyboard_get_locks());
     EXPECT_EQ(0x0, keyboard_get_modifiers());
+}
+
+TEST(KeyboardTest, KeyboardKeyDown_GivenGermanUmlaut_TransliteratesToAscii) {
+    ASSERT_EQ(kOk, keyboard_init());
+
+    SDL_Keysym keysym = {
+        .scancode = SDL_SCANCODE_UNKNOWN,
+        .sym = 0,
+        .mod = 0x0,
+        .unused = 0,
+    };
+    const int umlauts[] = { 0xE4, 0xF6, 0xFC, 0xC4, 0xD6, 0xDC };
+    const char expected[] = { 'a', 'o', 'u', 'A', 'O', 'U' };
+
+    for (size_t i = 0; i < sizeof(umlauts) / sizeof(umlauts[0]); ++i) {
+        keysym.sym = umlauts[i];
+        EXPECT_EQ(kOk, keyboard_key_down(&keysym));
+        EXPECT_EQ(expected[i], keyboard_get_key(0));
+        EXPECT_EQ(kOk, keyboard_key_up(&keysym));
+        EXPECT_EQ(0, keyboard_num_keys());
+    }
+}
+
+TEST(KeyboardTest, KeyboardKeyDown_GivenUnsupportedUnicode_DoesNotAccessKeyMapOutOfBounds) {
+    ASSERT_EQ(kOk, keyboard_init());
+
+    SDL_Keysym keysym = {
+        .scancode = SDL_SCANCODE_UNKNOWN,
+        .sym = 0xE9,
+        .mod = 0x0,
+        .unused = 0,
+    };
+    EXPECT_EQ(kOk, keyboard_key_down(&keysym));
+    EXPECT_EQ(0, keyboard_num_keys());
+    EXPECT_EQ(kOk, keyboard_key_up(&keysym));
+
+    keysym.sym = 0x1F600;
+    EXPECT_EQ(kOk, keyboard_key_down(&keysym));
+    EXPECT_EQ(0, keyboard_num_keys());
+    EXPECT_EQ(kOk, keyboard_key_up(&keysym));
+}
+
+TEST(KeyboardTest, KeyboardTextInput_GivenUtf8Text_TransliteratesGermanUmlauts) {
+    keybuf_stub_clear();
+
+    keyboard_text_input("\xC3\xA4\xC3\xB6\xC3\xBC\xC3\x84\xC3\x96\xC3\x9C");
+
+    ASSERT_EQ(6, keybuf_stub_count());
+    EXPECT_EQ('a', keybuf_stub_get(0));
+    EXPECT_EQ('o', keybuf_stub_get(1));
+    EXPECT_EQ('u', keybuf_stub_get(2));
+    EXPECT_EQ('A', keybuf_stub_get(3));
+    EXPECT_EQ('O', keybuf_stub_get(4));
+    EXPECT_EQ('U', keybuf_stub_get(5));
+}
+
+TEST(KeyboardTest, KeyboardTextInput_GivenAsciiAndUnsupportedUnicode_OnlyAddsAscii) {
+    keybuf_stub_clear();
+
+    keyboard_text_input("a\xC3\xA9z");
+
+    ASSERT_EQ(2, keybuf_stub_count());
+    EXPECT_EQ('a', keybuf_stub_get(0));
+    EXPECT_EQ('z', keybuf_stub_get(1));
 }
 
 TEST(KeyboardTest, KeyboardKeyDown_GivenTwoKeysDown_AddsBothKeysToBuffer) {

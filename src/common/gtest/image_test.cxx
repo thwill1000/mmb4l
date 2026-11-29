@@ -41,6 +41,7 @@ MmResult gpio_translate_from_pin_gp(uint8_t pin_gp, uint8_t *pin_num) { return k
 // Defined in "common/keyboard.c"
 MmResult keyboard_key_down(const SDL_Keysym *keysym) { return kError; }
 MmResult keyboard_key_up(const SDL_Keysym *keysym) { return kError; }
+void keyboard_text_input(const char *text) { (void) text; }
 
 // Defined in "common/mmgetline.c"
 void MMgetline(int fnbr, char *p) {}

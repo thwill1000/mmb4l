@@ -75,6 +75,9 @@ MmResult keyboard_key_down(const SDL_Keysym* keysym);
 /** Handles a key release. */
 MmResult keyboard_key_up(const SDL_Keysym* keysym);
 
+/** Handles UTF-8 text input from SDL. */
+void keyboard_text_input(const char* text);
+
 /** Gets the number of keys (max 10) currently held down. */
 int keyboard_num_keys();
 

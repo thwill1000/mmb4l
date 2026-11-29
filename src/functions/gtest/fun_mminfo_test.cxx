@@ -45,6 +45,7 @@ MmResult gpio_translate_from_pin_gp(uint8_t pin_gp, uint8_t *pin_num) { return k
 uint64_t keyboard_get_last_ps2_scancode() { return 0; }
 MmResult keyboard_key_down(const SDL_Keysym *keysym) { return kError; }
 MmResult keyboard_key_up(const SDL_Keysym *keysym) { return kError; }
+void keyboard_text_input(const char *text) { (void) text; }
 
 // Defined in "common/mmgetline.c"
 void MMgetline(int fnbr, char *p) {}
