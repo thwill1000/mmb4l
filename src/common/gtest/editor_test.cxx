@@ -1625,7 +1625,7 @@ TEST_F(EditorCmdBackspaceTest, BackspaceWithNullEditor) {
  */
 TEST_F(EditorCmdBackspaceTest, BackspaceWithInvalidCursorPosition) {
     SetBuffer("Hello");
-    self->txtp = self->buf - 1; // Before buffer start
+    self->txtp = self->buf + self->buf_sz; // One past buffer end
 
     MmResult result = editor_cmd_backspace(self);
 
