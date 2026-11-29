@@ -922,6 +922,28 @@ target_link_libraries(test_safe_buffer
 gtest_discover_tests(test_safe_buffer)
 
 ################################################################################
+# test_memory
+################################################################################
+
+add_executable(test_memory
+    ${MMB4L_COMMON_TEST_FILES}
+    src/common/memory.c
+    src/common/gtest/memory_test.cxx
+    src/common/gtest/stubs/file_stubs.c
+)
+
+configure_sdl2(test_memory FALSE)
+
+target_link_libraries(test_memory
+    gtest_main
+    gmock
+    gmock_main
+    ${GCOV_LINK_LIBRARY}
+)
+
+gtest_discover_tests(test_memory)
+
+################################################################################
 # test_hash
 ################################################################################
 
