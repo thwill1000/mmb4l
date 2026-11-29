@@ -42,6 +42,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 *******************************************************************************/
 
+#include <errno.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -399,6 +400,27 @@ MmResult init_log() {
     return kOk;
 }
 
+static MmResult getenv_memory_heap_size(size_t *heap_size) {
+    const char *value = getenv("MMB4L_HEAP_SIZE");
+    if (value == NULL) {
+        *heap_size = 0;
+        return kOk;
+    }
+
+    errno = 0;
+    char *endptr;
+    unsigned long long heap_size_kb = strtoull(value, &endptr, 10);
+    if (errno == ERANGE || value == endptr || *endptr != '\0' || heap_size_kb == 0 ||
+        heap_size_kb > MEMORY_MAX_HEAP_SIZE / 1024) {
+        return mmresult_ex(kInvalidArgument,
+                           "invalid MMB4L_HEAP_SIZE '%s' (expected 1-%d KB)",
+                           value, MEMORY_MAX_HEAP_SIZE / 1024);
+    }
+
+    *heap_size = (size_t) (heap_size_kb * 1024);
+    return kOk;
+}
+
 int main(int argc, char *argv[]) {
 // #ifdef _WIN32
 //     // Attach debugger then set pause=false in the debugger to continue
@@ -406,7 +428,15 @@ int main(int argc, char *argv[]) {
 //     while (pause) mmtime_sleep_ns(SECONDS_TO_NANOSECONDS(100));
 // #endif
 
-    ON_FAILURE_EXIT(memory_init());
+    // TODO: It would be preferable to delay initialising the MMBasic heap until
+    //       after command line parsing, option parsing and log initialisation.
+    //       That way we configure the heap size from a command line option
+    //       and/or MMBasic options and also log from memory_init(). To make
+    //       this possible we would need to eliminate all use of the MMBasic
+    //       heap from those areas.
+    size_t heap_size = 0;  // 0 means use the default size.
+    ON_FAILURE_EXIT(getenv_memory_heap_size(&heap_size));
+    ON_FAILURE_EXIT(memory_init(heap_size));
 
 #if defined(__ANDROID__)
     android_init();
@@ -425,6 +455,7 @@ int main(int argc, char *argv[]) {
     }
 
     ON_FAILURE_EXIT(init_log());
+    memory_log();
 
     // Show usage instructions and exit, if requested
     if (mmb_args.help) {

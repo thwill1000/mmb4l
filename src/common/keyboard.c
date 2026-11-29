@@ -214,11 +214,26 @@ static char keyboard_convert(const SDL_Keysym* keysym) {
         case SDLK_RALT:
             RETURN_CHAR(ALT);
         default: {
-            int i = keysym->sym > 128 ? keysym->sym - (1 << 30) + 128 : keysym->sym;
-            if (i > 255) {
+            int i = keysym->sym;
+            bool uppercase_umlaut = false;
+            if (i >= SDLK_SCANCODE_MASK) {
+                i = i - SDLK_SCANCODE_MASK + 128;
+            } else {
+                switch (i) {
+                    case 0xE4: i = 'a'; break; // ä
+                    case 0xF6: i = 'o'; break; // ö
+                    case 0xFC: i = 'u'; break; // ü
+                    case 0xC4: i = 'a'; uppercase_umlaut = true; break; // Ä
+                    case 0xD6: i = 'o'; uppercase_umlaut = true; break; // Ö
+                    case 0xDC: i = 'u'; uppercase_umlaut = true; break; // Ü
+                }
+            }
+            if (i < 0 || i > 255) {
                 RETURN_CHAR(0x0);
             } else if (i >= 'a' && i <= 'z' && keysym->mod & KMOD_CTRL) {
                 RETURN_CHAR(i + 1 - 'a');
+            } else if (uppercase_umlaut) {
+                i += 256;
             } else if (keysym->mod & KMOD_SHIFT) {
                 if (!(keysym->mod & KMOD_CAPS)) i += 256;
             } else if (keysym->mod & KMOD_CAPS) {
@@ -304,7 +319,7 @@ MmResult keyboard_key_down(const SDL_Keysym* keysym) {
             keybuf_put('[');
             keybuf_put('3');
             keybuf_put('~');
-        } else {
+        } else if ((unsigned char) ch < ' ' || (unsigned char) ch > '~') {
             keybuf_put(ch);
         }
     }
@@ -318,6 +333,30 @@ MmResult keyboard_key_up(const SDL_Keysym* keysym) {
         keyboard_keys_remove(ch);
     }
     return keyboard_update_last_ps2_scancode(keysym, true);
+}
+
+void keyboard_text_input(const char* text) {
+    const unsigned char* ptr = (const unsigned char*) text;
+    while (*ptr) {
+        if (*ptr < 0x80) {
+            if (*ptr >= ' ' && *ptr <= '~') keybuf_put((char) *ptr);
+            ++ptr;
+        } else if (*ptr == 0xC3 && ptr[1]) {
+            char ch = 0;
+            switch (ptr[1]) {
+                case 0x84: ch = 'A'; break; // U+00C4
+                case 0x96: ch = 'O'; break; // U+00D6
+                case 0x9C: ch = 'U'; break; // U+00DC
+                case 0xA4: ch = 'a'; break; // U+00E4
+                case 0xB6: ch = 'o'; break; // U+00F6
+                case 0xBC: ch = 'u'; break; // U+00FC
+            }
+            if (ch) keybuf_put(ch);
+            ptr += 2;
+        } else {
+            ++ptr;
+        }
+    }
 }
 
 int keyboard_num_keys() {

@@ -47,28 +47,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <malloc.h>
+#endif
 
 #include "error.h"
 #include "memory.h"
 
-// allocate static memory for programs, variables and the heap
-// this is simple memory management because DOS has plenty of memory
-
-#define MMAP_SIZE  ((HEAP_SIZE / PAGESIZE) / PAGESPERWORD) + 1
+#define RAMEND (MMHeap + memory_heap_size)
 
 bool memory_initialised = false;
 
 // memory for the program
 char ProgMemory[PROG_FLASH_SIZE];
 
-// memory for the memory map used in heap management
-uint32_t mmap[MMAP_SIZE];
+static uint32_t *mmap;
+static size_t memory_map_size;
+static char *MMHeap;
+static size_t memory_heap_size;
 
-// MMBasic heap memory:
-//   - aligned on 64-bit boundary so that elements of MMBasic arrays of
-//     FLOAT and INTEGER will be likewise aligned.
-ALIGNED_VAR(8, char) MMHeap[HEAP_SIZE];
+// The MMBasic heap is aligned on 64-bit boundary so that elements of MMBasic
+// arrays of FLOAT and INTEGER will be likewise aligned.
+#define MM_HEAP_ALIGNMENT 8
 
 // arrays used to track temporary strings
 char *StrTmp[MAXTEMPSTRINGS];           // used to track temporary string space on the heap
@@ -85,6 +87,36 @@ static void MBitsSet(void *addr, int bits);
 static int MemSize(void* addr);
 static void *getheap(int size);
 
+static void *memory_allocate_aligned(size_t size) {
+#if defined(_WIN32)
+    return _aligned_malloc(size, MM_HEAP_ALIGNMENT);
+#else
+    void *ptr = NULL;
+    if (posix_memalign(&ptr, MM_HEAP_ALIGNMENT, size) != 0) {
+        return NULL;
+    }
+    return ptr;
+#endif
+}
+
+static void memory_free_aligned(void *ptr) {
+#if defined(_WIN32)
+    _aligned_free(ptr);
+#else
+    free(ptr);
+#endif
+}
+
+static void memory_release(void) {
+    memory_free_aligned(MMHeap);
+    free(mmap);
+    MMHeap = NULL;
+    mmap = NULL;
+    memory_heap_size = 0;
+    memory_map_size = 0;
+    memory_initialised = false;
+}
+
 /***********************************************************************************************************************
  Public memory management functions
 ************************************************************************************************************************/
@@ -93,28 +125,42 @@ MmResult memory_clear_heap(void) {
     if (!memory_initialised) {
         return INTERNAL_FAULT_EX("memory module not initialised");
     }
-    for (size_t i = 0; i < MMAP_SIZE; i++) mmap[i] = 0;
+    memset(mmap, 0, memory_map_size * sizeof(*mmap));
     for (size_t i = 0; i < MAXTEMPSTRINGS; i++) StrTmp[i] = NULL;
     MBitsSet((char *) RAMEND, PUSED | PLAST);
     return kOk;
 }
 
-MmResult memory_init(void) {
+MmResult memory_init(size_t heap_size) {
     if (memory_initialised) {
         return INTERNAL_FAULT_EX("memory module already initialised");
     }
-#if 0
-    printf("MMHeap = %lX\n", MMHeap);
-    printf("ProgMemory = %lX\n", ProgMemory);
-    printf("HEAP_SIZE = %ld\n", HEAP_SIZE);
-    printf("PAGESIZE = %ld\n", PAGESIZE);
-    printf("PAGESPERWORD = %ld\n", PAGESPERWORD);
-    printf("RAMEND = %lX\n", RAMEND);
-    printf("MMAP SIZE = %d\n", MMAP_SIZE);
-#endif
+
+    if (heap_size == 0) {
+        heap_size = MEMORY_DEFAULT_HEAP_SIZE;
+    }
+
+    if (heap_size > MEMORY_MAX_HEAP_SIZE || heap_size % PAGESIZE != 0) {
+        return mmresult_ex(kInvalidArgument,
+                           "heap size must be zero or a multiple of %d not exceeding %d bytes",
+                           PAGESIZE, MEMORY_MAX_HEAP_SIZE);
+    }
+
+    memory_heap_size = heap_size;
+    memory_map_size = ((heap_size / PAGESIZE) / PAGESPERWORD) + 1;
+    MMHeap = memory_allocate_aligned(memory_heap_size);
+    mmap = calloc(memory_map_size, sizeof(*mmap));
+
+    if (MMHeap == NULL || mmap == NULL) {
+        memory_release();
+        return mmresult_ex(kOutOfSystemMemory, "failed to allocate %zu-byte heap", heap_size);
+    }
+
     memory_initialised = true;
     MmResult result = memory_clear_heap();
-    if (FAILED(result)) memory_initialised = false;
+    if (FAILED(result)) {
+        memory_release();
+    }
     return result;
 }
 
@@ -123,8 +169,22 @@ MmResult memory_term(void) {
         return INTERNAL_FAULT_EX("memory module not initialised");
     }
     ON_FAILURE_RETURN(memory_clear_heap());
-    memory_initialised = false;
+    memory_release();
     return kOk;
+}
+
+void memory_log(void) {
+    LOG_DEBUG("MMHeap           = %p", (void *) MMHeap);
+    LOG_DEBUG("ProgMemory       = %p", (void *) ProgMemory);
+    LOG_DEBUG("memory_heap_size = %zu bytes", memory_heap_size);
+    LOG_DEBUG("PAGESIZE         = %d bytes", PAGESIZE);
+    LOG_DEBUG("PAGESPERWORD     = %zu", (size_t) PAGESPERWORD);
+    LOG_DEBUG("RAMEND           = %p", (void *) RAMEND);
+    LOG_DEBUG("memory_map_size  = %zu", memory_map_size);
+}
+
+size_t memory_get_heap_size(void) {
+    return memory_heap_size;
 }
 
 // get some memory from the heap
@@ -280,6 +340,7 @@ static void *getheap(int size) {
     // out of memory
     LocalIndex = 0;
     ClearTempMemory();                                              // hopefully this will give us enough to print the prompt
+    LOG_INFO("request for %d bytes failed", size);
     ERROR_OUT_OF_MEMORY;
     return NULL;                                                    // keep the compiler happy
 }
@@ -321,7 +382,7 @@ uintptr_t get_peek_addr(const char *p) {
 static int MemSize(void* addr) { //returns the amount of heap memory allocated to an address
     int i = 0;
     int bits;
-    if (addr >= (void*)MMHeap && addr < (void*)(MMHeap + HEAP_SIZE)) {
+    if (addr >= (void*)MMHeap && addr < (void*)(MMHeap + memory_heap_size)) {
         do {
             bits = MBitsGet((unsigned char*)addr);
             addr = (unsigned char*)addr + PAGESIZE;

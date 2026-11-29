@@ -270,16 +270,17 @@ static void memory_report(const char *unused) {
     display_puts(inpbuf);
 
     const int ram_used = (UsedHeap() + 512) / 1024;
-    const int percent_used = ((UsedHeap() + 512) * 100) / HEAP_SIZE;
+    const size_t heap_size = memory_get_heap_size();
+    const int percent_used = ((UsedHeap() + 512) * 100) / heap_size;
     const int pages_used = UsedHeap() / PAGESIZE;
     sprintf(
             inpbuf,
             "     Heap: %4dK (%2d%%) used %4dK free (%d of %d pages)\r\n",
             ram_used,
             percent_used,
-            (HEAP_SIZE / 1024) - ram_used,
+            (int) (heap_size / 1024) - ram_used,
             pages_used,
-            HEAP_SIZE / PAGESIZE);
+            (int) (heap_size / PAGESIZE));
     display_puts(inpbuf);
 }
 

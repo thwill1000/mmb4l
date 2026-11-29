@@ -591,6 +591,27 @@ target_link_libraries(test_cstring
 gtest_discover_tests(test_cstring)
 
 ################################################################################
+# test_error
+################################################################################
+
+add_executable(test_error
+    src/common/cstring.c
+    src/common/error.c
+    src/common/mmresult.c
+    src/common/gtest/error_test.cxx
+)
+
+configure_sdl2(test_error FALSE)
+
+target_link_libraries(test_error
+    gtest_main
+    gmock
+    gmock_main
+)
+
+gtest_discover_tests(test_error)
+
+################################################################################
 # test_file
 ################################################################################
 
@@ -899,6 +920,28 @@ target_link_libraries(test_safe_buffer
 )
 
 gtest_discover_tests(test_safe_buffer)
+
+################################################################################
+# test_memory
+################################################################################
+
+add_executable(test_memory
+    ${MMB4L_COMMON_TEST_FILES}
+    src/common/memory.c
+    src/common/gtest/memory_test.cxx
+    src/common/gtest/stubs/file_stubs.c
+)
+
+configure_sdl2(test_memory FALSE)
+
+target_link_libraries(test_memory
+    gtest_main
+    gmock
+    gmock_main
+    ${GCOV_LINK_LIBRARY}
+)
+
+gtest_discover_tests(test_memory)
 
 ################################################################################
 # test_hash

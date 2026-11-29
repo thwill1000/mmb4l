@@ -19,7 +19,7 @@ Const EXPECTED_FONT_HEIGHT% = 12
 Const EXPECTED_FONT_WIDTH% = 8
 Const IS_WINDOWS% = sys.is_windows%()
 If sys.is_platform%("mmb4l") Then
-  Const EXPECTED_VERSION$ = "80010000"
+  Const EXPECTED_VERSION$ = "80020000"
 ElseIf sys.is_platform%("mmb4w") Then
   Const EXPECTED_VERSION$ = "5.0703"
 ElseIf sys.is_platform%("pm*") Then
@@ -1120,7 +1120,7 @@ Sub test_version()
   If sys.is_platform%("mmb4l") Then
     assert_int_equals(0, Mm.Info(Version Major))
     assert_int_equals(8, Mm.Info(Version Minor))
-    assert_int_equals(1, Mm.Info(Version Micro))
+    assert_int_equals(2, Mm.Info(Version Micro))
     assert_int_equals(0, Mm.Info(Version Build))
   End If
 End Sub

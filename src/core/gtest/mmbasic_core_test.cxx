@@ -71,7 +71,7 @@ protected:
 
     void SetUp() override {
         vartbl_init_called = false;
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
         ASSERT_EQ(kOk, InitBasic());
         ASSERT_EQ(kOk, funtbl_clear()); // TODO: remove this
         error_msg[0] = '\0';

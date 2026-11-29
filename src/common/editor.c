@@ -2195,6 +2195,7 @@ MmResult editor_cmd_delete(Editor *self) {
  */
 MmResult editor_cmd_backspace(Editor *self) {
     CHECK_PARAM(self != NULL);
+    ON_INVALID_TXTP_RETURN();
 
     if (self->mode != kEditMode) return display_bell();
     if (self->txtp == self->buf) return kOk;

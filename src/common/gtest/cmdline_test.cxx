@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Thomas Hugo Williams
+ * Copyright (c) 2021-2026 Thomas Hugo Williams
  * License MIT <https://opensource.org/licenses/MIT>
  */
 
@@ -50,7 +50,7 @@ class CmdLineTest : public ::testing::Test {
 protected:
 
     void SetUp() override {
-        ASSERT_EQ(kOk, memory_init());
+        ASSERT_EQ(kOk, memory_init(0));
     }
 
     void TearDown() override {

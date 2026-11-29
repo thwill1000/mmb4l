@@ -72,6 +72,7 @@ MmResult events_init() {
     if (SDL_Init(SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_VIDEO) < 0) {
         return events_api_error();
     }
+    SDL_StartTextInput();
     events_initialised = true;
     return kOk;
 }
@@ -130,6 +131,10 @@ void events_pump() {
             case SDL_KEYUP:
                 // LOG_DEBUG("event: KEYUP");
                 ON_FAILURE_ERROR(keyboard_key_up(&event.key.keysym));
+                break;
+
+            case SDL_TEXTINPUT:
+                keyboard_text_input(event.text.text);
                 break;
 
             case SDL_WINDOWEVENT:
