@@ -149,6 +149,11 @@ If you want to run MMB4L without any audio support at all (e.g. inside a Docker 
  * To set the initial logging level use the `-l`, `--log` command-line option, see [OPTION LOG](#option-log) and the [LOG](#log) command for details:
      * `mmbasic -l Debug`
 
+ * To change the MMBasic heap size, set the `MMB4L_HEAP_SIZE` environment variable to the size in KB:
+     * `export MMB4L_HEAP_SIZE=4096`
+     * The default is 1024 KB (1 MB). The maximum is 32768 KB (32 MB).
+     * The heap is allocated with 64-bit alignment, including on 32-bit platforms.
+
  * To see other MMB4L command-line options use the `-h`, `--help` command-line option:
      * `mmbasic -h`
 
@@ -795,6 +800,7 @@ Ends the running program "returning" an optional exit code (default 0).
 
 Forces an error and terminates the program. This is normally used in debugging or to trap events that should not occur.
  * The value of `error_msg$` (default "Unspecified error") can be retrieved with `MM.ERRMSG$`.
+ * Characters used as internal error-format placeholders (`$`, `@`, `%`, `|`, and `&`) are escaped automatically in `error_msg$` so they are reported literally.
  * The value of `errno%` (default 256) can be retrieved with `MM.ERRNO`.
     * 0 - no error.
     * 1..255 - standard error numbers (errno) for C library calls.

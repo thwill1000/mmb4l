@@ -1,6 +1,27 @@
 ChangeLog
 ---------
 
+Version 0.8 alpha 2 - 29-Nov-2026:
+  - Added configurable MMBasic heap allocation:
+      - Set MMB4L_HEAP_SIZE environment variable to the required size in KB.
+      - Default heap size is 1 MB.
+      - Maximum heap size is 32 MB.
+      - Example: export MMB4L_HEAP_SIZE=4096
+  - Fixed terminal cursor and scrolling behaviour at display boundaries.
+  - Fixed the LOG command so converting BASIC string arguments does not mutate
+    the original string data.
+  - Fixed internal backspace handling by rejecting invalid editor cursor
+    positions before modifying the buffer.
+  - Fixed ERROR so user-supplied error-message placeholder characters are
+    emitted literally rather than interpreted by the error formatter.
+  - **Experimental, AI-generated:** Fixed a segfault when typing German
+    characters in SDL windows by handling localized text input:
+      - Currently transliterates ä, ö, ü (and uppercase variants) to ASCII
+        a, o, u; other non-ASCII characters are ignored.
+      - Printable input now follows the active keyboard layout instead of
+        the previous UK key map, which may change keyboard behaviour on other
+        layouts and platforms; further testing is needed.
+
 Version 0.8 alpha 1 - 24-Sep-2026:
   - Added support for console I/O to graphics windows:
       OPTION CONSOLE BOTH ' or OPTION CONSOLE SCREEN
