@@ -49,6 +49,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mmresult.h"
 
+typedef enum {
+    CONSOLE_WRITE_NORMAL,
+    CONSOLE_WRITE_ESCAPE,  // Parsed the ESCape character \033
+    CONSOLE_WRITE_CSI,     // Parsing a CSI sequence introduced by \033 [
+} ConsoleWriteState;
+
 typedef struct {
    int width;
    int height;
@@ -57,6 +63,7 @@ typedef struct {
    bool requires_sync;
    bool no_title;
    bool is_tty; // TODO: currently Windows only (?)
+   ConsoleWriteState write_state;
 } ConsoleState;
 
 MmResult console_init_platform(ConsoleState *_self);

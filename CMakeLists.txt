@@ -636,6 +636,27 @@ target_link_libraries(test_file
 gtest_discover_tests(test_file)
 
 ################################################################################
+# test_console
+################################################################################
+
+add_executable(test_console
+    ${MMB4L_COMMON_TEST_FILES}
+    src/common/console.c
+    src/common/gtest/console_test.cxx
+    src/common/gtest/stubs/file_stubs.c
+)
+
+configure_sdl2(test_console FALSE)
+
+target_link_libraries(test_console
+    gtest_main
+    gmock
+    gmock_main
+)
+
+gtest_discover_tests(test_console)
+
+################################################################################
 # test_display
 ################################################################################
 

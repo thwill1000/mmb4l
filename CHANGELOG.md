@@ -4,6 +4,12 @@ All notable changes to MMB4L are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.8.0-alpha.3 - UNRELEASED
+
+### Fixed
+
+- Fixed console cursor tracking for ANSI colour and cursor-control sequences.
+
 ## 0.8.0-alpha.2 - 2026-11-29
 
 ### Added

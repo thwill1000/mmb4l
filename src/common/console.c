@@ -66,6 +66,7 @@ MmResult console_init(bool no_title) {
 
     self.no_title = no_title;
     self.requires_sync = true;
+    self.write_state = CONSOLE_WRITE_NORMAL;
 
     RETURN_RESULT(console_init_platform(&self));
 }
@@ -124,19 +125,20 @@ MmResult console_cursor_up(int count) {
     RETURN_RESULT_EX(kOk, "self.x=%d, self.y=%d", self.x, self.y);
 }
 
-char console_putc(char c) {
-    // LOG_FN_ENTRY("c='%c'", c);
+/**
+ * @brief Updates the tracked console cursor position for an output character.
+ *
+ * Handles printable characters, backspace, carriage return, and newline,
+ * including pending line wrap and the bottom-of-screen boundary.
+ *
+ * @param c Character written to the console.
+ */
+static void console_track_cursor(char c) {
     bool printable = false; // Is 'c' a printable character?
 
     if (mmb_options.codepage && c > 127) {
-        const char *ptr = mmb_options.codepage + 4 * (c - 128);
-        // Count how many bytes to write (up to 4, stopping at '\0')
-        int count = 0;
-        while (count < 4 && ptr[count]) count++;
-        if (count > 0) console_putc_raw_n(ptr, count);
         printable = true;
     } else {
-        console_putc_raw(c);
         if (isprint(c)) {
             printable = true;
         } else {
@@ -172,6 +174,48 @@ char console_putc(char c) {
     }
 
     // LOG_FN_EXIT("c='%c'(0x%2x), self.x=%d, self.y=%d", printable ? c : '?', c, self.x, self.y);
+}
+
+char console_putc(char c) {
+    // LOG_FN_ENTRY("c='%c'", c);
+
+    switch (self.write_state) {
+        case CONSOLE_WRITE_NORMAL:
+            if (c == '\033') {
+                console_putc_raw(c);
+                self.write_state = CONSOLE_WRITE_ESCAPE;
+            } else {
+                if (mmb_options.codepage && c > 127) {
+                    const char *ptr = mmb_options.codepage + 4 * (c - 128);
+                    // Count how many bytes to write (up to 4, stopping at '\0')
+                    int count = 0;
+                    while (count < 4 && ptr[count]) count++;
+                    if (count > 0) console_putc_raw_n(ptr, count);
+                } else {
+                    console_putc_raw(c);
+                }
+                console_track_cursor(c);
+            }
+            break;
+
+        case CONSOLE_WRITE_ESCAPE:
+            console_putc_raw(c);
+            if (c == '[') {
+                self.write_state = CONSOLE_WRITE_CSI;
+            } else {
+                console_track_cursor(c);
+                self.write_state = CONSOLE_WRITE_NORMAL;
+            }
+            break;
+
+        case CONSOLE_WRITE_CSI:
+            console_putc_raw(c);
+            if (c >= 0x40 && c <= 0x7e) {  // Final byte of a CSI sequence is in this range
+                if (c != 'm') self.requires_sync = true;
+                self.write_state = CONSOLE_WRITE_NORMAL;
+            }
+            break;
+    }
 
     return c;
 }
