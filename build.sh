@@ -74,7 +74,7 @@ function create_distribution() {
   cp $BUILD_DIR/mmbasic $DISTRIB_NAME
   cp $BASE_DIR/resources/mmbasic.nanorc $DISTRIB_NAME
   cp $BASE_DIR/resources/mmbasic.syntax.nanorc $DISTRIB_NAME
-  cp $BASE_DIR/ChangeLog $DISTRIB_NAME
+  cp $BASE_DIR/CHANGELOG.md $DISTRIB_NAME
   cp $BASE_DIR/LICENSE* $DISTRIB_NAME
   cp $BASE_DIR/README.md $DISTRIB_NAME
 

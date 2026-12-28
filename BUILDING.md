@@ -220,7 +220,7 @@ The build process automatically creates a distribution tarball containing:
 - `mmbasic` - The executable
 - `mmbasic.nanorc` - Nano editor syntax highlighting
 - `mmbasic.syntax.nanorc` - Syntax definitions
-- `ChangeLog` - Project changelog
+- `CHANGELOG.md` - Project changelog
 - `LICENSE*` - License files
 - `README.md` - Project documentation
 
@@ -360,5 +360,5 @@ When submitting patches or pull requests:
 
 For more information about MMB4L, see:
 - [README.md](README.md) - Project overview and usage
-- [ChangeLog](ChangeLog) - Release history and changes
+- [CHANGELOG.md](CHANGELOG.md) - Release history and changes
 - [LICENSE](LICENSE) - Licensing information
