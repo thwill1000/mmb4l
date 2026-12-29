@@ -1627,13 +1627,13 @@ TEST_F(OptionsTest, SetStringValue_ForFunctionKeys) {
     EXPECT_STREQ("", options.fn_keys[0]);
 
     // String at the size limit.
-    char svalue[STRINGSIZE + 1] = { 0 };
-    memset(svalue, '*', STRINGSIZE - 1);
+    char svalue[OPTIONS_MAX_FN_KEY_LEN + 2] = { 0 };
+    memset(svalue, '*', OPTIONS_MAX_FN_KEY_LEN);
     EXPECT_EQ(kOk, options_set_string_value(&options, kOptionF1, svalue));
     EXPECT_STREQ(svalue, options.fn_keys[0]);
 
     // String just beyond the size limit.
-    memset(svalue, '*', STRINGSIZE);
+    memset(svalue, '*', OPTIONS_MAX_FN_KEY_LEN + 1);
     EXPECT_EQ(kStringTooLong, options_set_string_value(&options, kOptionF1, svalue));
 }
 

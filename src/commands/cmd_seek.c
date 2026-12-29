@@ -53,7 +53,9 @@ void cmd_seek(void) {
     if (argc != 3) ON_FAILURE_ERROR(kArgumentCount);
 
     int fnbr = parse_file_number(argv[0], false);
-    int seekPosition = getinteger(argv[2]);
+    // fixed in CMM2 0bb9911
+    // A position past 4 GB as it is; where the file cannot grow, macOS says so.
+    const int64_t seekPosition = getinteger(argv[2]);
     MmResult result = kOk;
     if (fnbr == -1) {
         result = kFileInvalidFileNumber;

@@ -55,6 +55,7 @@ void fun_lcompare(void) {
     getargs(&ep, 3, DELIM_COMMA);
     if (argc != 3) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -63,6 +64,7 @@ void fun_lcompare(void) {
         d = dest[0];
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
     ptr2 = findvar(argv[2], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr2);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(2);

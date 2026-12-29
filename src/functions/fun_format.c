@@ -42,7 +42,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 *******************************************************************************/
 
+#include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "../common/mmb4l.h"
 #include "../common/error.h"
@@ -52,6 +54,41 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ERROR_FORMAT_SPECIFICATION_NOT_FOUND     error_throw_ex(kError, "Format specification not found")
 
 #define IsDigitinline(a) ( a >= '0' && a <= '9' )
+
+// fixed in PicoMite 6aa8870
+// The format handed to snprintf(): the checked one as it is, but with a width
+// of at most 250 and a precision of at most 30, as the PicoMite caps them, and
+// as the PicoMite reads it after an l: l, L and h skipped and a conversion
+// other than g, G, f, e or E taken as f. So no width or length modifier from
+// the program reaches the C library.
+static void format_rebuild(const char *fmt, char *out) {
+    const char *q = fmt;
+    while (*q != '%') *out++ = *q++;                       // the text before the %
+    *out++ = *q++;
+    bool after_dot = false;
+    while (*q && !strchr("gGfeEl", *q)) {
+        if (IsDigitinline(*q)) {
+            const int cap = after_dot ? 30 : 250;
+            while (*q == '0') *out++ = *q++;               // a 0 flag, or a 0
+            const char *digits = q;
+            int n = 0;
+            for (; IsDigitinline(*q); q++) if (n <= cap) n = n * 10 + (*q - '0');
+            if (n > cap) {
+                out += sprintf(out, "%d", cap);
+            } else {
+                memcpy(out, digits, (size_t) (q - digits));
+                out += q - digits;
+            }
+        } else {
+            if (*q == '.') after_dot = true;
+            *out++ = *q++;
+        }
+    }
+    while (*q == 'l' || *q == 'L' || *q == 'h') q++;
+    *out++ = (*q && strchr("gGfeE", *q)) ? *q : 'f';
+    if (*q) q++;
+    strcpy(out, q);
+}
 
 void fun_format(void) {
     const char *p, *fmt;
@@ -81,7 +118,9 @@ void fun_format(void) {
     }
     if (inspec != 2) ERROR_FORMAT_SPECIFICATION_NOT_FOUND;
     sret = GetTempStrMemory();  // this will last for the life of the command
-    sprintf(sret, fmt, getnumber(argv[0]));
+    char safe[STRINGSIZE * 2 + 16];
+    format_rebuild(fmt, safe);
+    snprintf(sret, STRINGSIZE, safe, getnumber(argv[0]));
     CtoM(sret);
     targ = T_STR;
 }

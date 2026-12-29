@@ -55,6 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 static void fun_json_internal(void *varptr, int64_t capacity, char *key, int64_t flags) {
 
+    // fixed in PicoMite ee680d4
     // A long string is a byte count in dest[0] and the bytes, not terminated,
     // after it. cJSON_Parse() wants a terminated string, so copy exactly the
     // count, at most what the array holds, and terminate it.

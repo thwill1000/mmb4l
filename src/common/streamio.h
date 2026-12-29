@@ -47,6 +47,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "mmresult.h"
 
@@ -132,7 +133,7 @@ bool streamio_is_serial(int fnbr);
  * @param[in]  fnbr  File number
  * @return           Current position (1-based), or -1 on error
  */
-int streamio_loc(int fnbr);
+int64_t streamio_loc(int fnbr);
 
 /**
  * Gets the length of I/O stream in bytes.
@@ -141,7 +142,7 @@ int streamio_loc(int fnbr);
  * @param[in]  fnbr  File number
  * @return           File length in bytes, or -1 on error
  */
-int streamio_lof(int fnbr);
+int64_t streamio_lof(int fnbr);
 
 /**
  * Opens an I/O device (e.g. file) with the specified mode.
@@ -202,7 +203,7 @@ MmResult streamio_readln(int fnbr, char *buf, size_t sz);
  * @param[in]  fnbr  File number
  * @param[in]  idx   Position to seek to (1-based)
  */
-void streamio_seek(int fnbr, int idx);
+void streamio_seek(int fnbr, int64_t idx);
 
 /**
  * Pushes a character back onto an input stream.

@@ -45,6 +45,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #if !defined(MMB4L_ERROR_H)
 #define MMB4L_ERROR_H
 
+#include <inttypes.h>
 #include <stdbool.h>
 #include <stdarg.h>
 
@@ -199,9 +200,18 @@ void error_clear_callback();
 #define ERROR_ARGUMENT_COUNT              error_throw(kArgumentCount)
 #define ERROR_ARRAY_NOT_SQUARE            error_throw_ex(kError, "Array must be square")
 #define ERROR_ARRAY_SIZE_MISMATCH         error_throw_ex(kError, "Array size mismatch")
-#define ERROR_ARG_NOT_ARRAY(i)            error_throw_ex(kError, "Argument % must be an array")
+// fixed in PicoMite 6aa8870
+#define ERROR_ARG_NOT_ARRAY(i)            error_throw_ex(kError, "Argument % must be an array", i)
 #define ERROR_ARG_NOT_FLOAT_ARRAY(i)      error_throw_ex(kError, "Argument % must be a floating point array", i)
 #define ERROR_ARG_NOT_INTEGER(i)          error_throw_ex(kError, "Argument % must be an integer", i)
+// fixed in PicoMite 6aa8870
+// A long string is a whole integer array: "Syntax" when findvar() found an
+// element of one, such as a%(4), as the PicoMite's parseintegerarray() says.
+#define ERROR_ON_LONGSTRING_ELEMENT(ptr) \
+    do { \
+        if ((vartbl[VarIndex].type & T_INT) && vartbl[VarIndex].dims[0] > 0 \
+                && (const char *) (ptr) != vartbl[VarIndex].val.s) ERROR_SYNTAX; \
+    } while (0)
 #define ERROR_ARG_NOT_INTEGER_ARRAY(i)    error_throw_ex(kError, "Argument % must be an integer array", i)
 #define ERROR_ARG_NOT_NUMBER(i)           error_throw_ex(kError, "Argument % must be a number", i)
 #define ERROR_ARG_NOT_NUMBER_ARRAY(i)     error_throw_ex(kError, "Argument % must be a number array", i)
@@ -216,7 +226,10 @@ void error_clear_callback();
 #define ERROR_INVALID_ARGUMENT            ERROR_INVALID("argument")
 #define ERROR_INVALID_CHARACTER           ERROR_INVALID("character")
 #define ERROR_INVALID_IN_PROGRAM          ERROR_INVALID("in a program")
-#define ERROR_INVALID_INTEGER_RANGE(i,j,k)  mmresult_ex(kError, "%d is invalid (valid is %d to %d)", i, j, k)
+// fixed in PicoMite 6aa8870
+#define ERROR_INVALID_INTEGER_RANGE(i,j,k)  error_throw(mmresult_ex(kError, \
+        "%" PRId64 " is invalid (valid is %" PRId64 " to %" PRId64 ")", \
+        (int64_t) (i), (int64_t) (j), (int64_t) (k)))
 #define ERROR_INVALID_OPTION_VALUE        ERROR_INVALID("value for option")
 #define ERROR_INVALID_VARIABLE            ERROR_INVALID("variable")
 #define ERROR_LINE_LENGTH                 error_throw_ex(kStringTooLong, "Line length")

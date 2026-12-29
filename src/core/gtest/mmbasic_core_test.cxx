@@ -795,7 +795,22 @@ TEST_F(MmBasicCoreTest, FindVar_GivenDimStringArrayWithLengthTooLong) {
     sprintf(m_program, "my_array$(5) Length 256");
     (void) findvar(m_program, V_DIM_VAR);
 
-    EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+    EXPECT_STREQ("256 is invalid (valid is 1 to 255)", error_msg);
+}
+
+TEST_F(MmBasicCoreTest, ProfileLineStats_GivenRepeatedLine_CountsExecutions) {
+    ASSERT_EQ(kOk, profile_enable(true));
+
+    const char *line = ProgMemory + 8;
+    EXPECT_EQ(kOk, profile_line(line));
+    EXPECT_EQ(kOk, profile_line(line));
+
+    uint32_t count = 0;
+    int64_t ns = 0;
+    EXPECT_TRUE(profile_line_stats(line, &count, &ns));
+    EXPECT_EQ(2, count);
+    EXPECT_GE(ns, 0);
+    EXPECT_EQ(kOk, profile_enable(false));
 }
 
 TEST_F(MmBasicCoreTest, FindVar_GivenDimStringArrayWithUnexpectedText) {

@@ -734,7 +734,7 @@ MmResult parse_sprite_id(const char *p, uint64_t flags, MmSurfaceId *sprite_id) 
 
 MmResult parse_filename(const char *p, char *out, size_t out_sz) {
     char *f = getCstring(p);
-    MmResult result = path_munge(getCstring(p), out, out_sz);
+    MmResult result = path_munge(f, out, out_sz);  // fixed in PicoMite 6aa8870
     ClearSpecificTempMemory(f);
     return result;
 }

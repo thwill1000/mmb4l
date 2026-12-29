@@ -205,6 +205,7 @@ const struct s_tokentbl tokentbl[] = {
     { "LInput(",     T_FUN | T_INT,      0, fun_linput   },
     { "MM.Pos",      T_FNA | T_INT,      0, fun_pos      },
     { ">>>",         T_OPER | T_INT,     4, op_shiftright_signed },  // Read by tokenise(), see MMBasic.c
+    { "LInput(",     T_FUN | T_INT,      0, fun_linput   },
 
     { "",            0,                              0, cmd_null,    }  // This dummy entry is always at the end.
 };

@@ -916,7 +916,9 @@ static MmResult options_set_explicit_type(Options *options, const char *svalue) 
 
 static MmResult options_set_fn_key(Options *options, OptionsId id, const char *svalue) {
     CHECK_PARAM(id >= kOptionF1 && id <= kOptionF12);
-    if (strlen(svalue) >= STRINGSIZE) return kStringTooLong;
+    // fixed in PicoMite 6aa8870
+    // The key's slot holds OPTIONS_MAX_FN_KEY_LEN characters, not STRINGSIZE.
+    if (strlen(svalue) > OPTIONS_MAX_FN_KEY_LEN) return kStringTooLong;
     strcpy(options->fn_keys[id - kOptionF1], svalue);
     return kOk;
 }

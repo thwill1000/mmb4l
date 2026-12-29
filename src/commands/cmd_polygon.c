@@ -43,6 +43,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *******************************************************************************/
 
 #include <assert.h>
+#include <inttypes.h>
 #include <math.h>
 #include <string.h>
 
@@ -142,8 +143,9 @@ static MmResult cmd_polygon_multiple(int argc, char **argv) {
         if (nc < count) return mmresult_ex(kInvalidArray, "Line colour Dimensions %d", nc);
         for (int i = 0; i < nc; ++i) {
             c = pfc ? (MmGraphicsColour) pfc[i] : (MmGraphicsColour) pc[i];
+            // fixed in PicoMite 6aa8870
             if (c < RGB_BLACK || c > RGB_WHITE)
-                return mmresult_ex(kInvalidValue, "%ld is invalid (valid is %d to %d)", c,
+                return mmresult_ex(kInvalidValue, "%" PRId64 " is invalid (valid is %" PRIu32 " to %" PRIu32 ")", c,
                                    RGB_BLACK, RGB_WHITE);
 
             }
@@ -163,8 +165,9 @@ static MmResult cmd_polygon_multiple(int argc, char **argv) {
         if (nf < count) return mmresult_ex(kInvalidArray, "Fill colour Dimensions %d", nf);
         for (int i = 0; i < nf; ++i) {
             f = pff ? (MmGraphicsColour) pff[i] : (MmGraphicsColour) pf[i];
+            // fixed in PicoMite 6aa8870
             if (f < -1 || f > RGB_WHITE)
-                return mmresult_ex(kInvalidValue, "%ld is invalid (valid is -1 to %d)", f,
+                return mmresult_ex(kInvalidValue, "%" PRId64 " is invalid (valid is -1 to %" PRIu32 ")", f,
                                    RGB_WHITE);
 
             }

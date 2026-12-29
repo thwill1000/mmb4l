@@ -115,36 +115,39 @@ static size_t program_comment_level = 0;  // Level of nesting within /* */ style
 
 static bool program_debug_on = false;  // Is there an active #MMDEBUG ON directive ?
 
+// fixed in PicoMite 6aa8870
+// Replaces 'needle' by 'replacement' outside string constants, and where the
+// needle starts or ends with a name character only as a whole name, so that
+// "MAX" leaves MAXIMUM, MAX$ and "MAX" alone. A string constant is copied as it
+// is, so that the bytes of a UTF-8 letter stay untouched.
 static MmResult program_apply_replacement(char *target, const char *needle,
                                           const char *replacement) {
-    char *ip = target;
+    const size_t needle_len = strlen(needle);
+    const size_t replacement_len = strlen(replacement);
+    if (needle_len == 0) return kPreprocessorReplaceFailed;
+
+    char buf[STRINGSIZE];
+    size_t len = 0;
     bool in_quotes = false;
+    const char *ip = target;
     while (*ip) {
-        if (*ip == '"') {
-            in_quotes = !in_quotes;
+        if (*ip == '"') in_quotes = !in_quotes;
+        if (!in_quotes && strncmp(ip, needle, needle_len) == 0
+                && !(isnamechar((unsigned char) needle[0]) && ip > target
+                     && isnamechar((unsigned char) ip[-1]))
+                && !(isnameend((unsigned char) needle[needle_len - 1])
+                     && isnameend((unsigned char) ip[needle_len]))) {
+            if (len + replacement_len >= STRINGSIZE) return kPreprocessorReplaceFailed;
+            memcpy(buf + len, replacement, replacement_len);
+            len += replacement_len;
+            ip += needle_len;
+        } else {
+            if (len + 1 >= STRINGSIZE) return kPreprocessorReplaceFailed;
+            buf[len++] = *ip++;
         }
-        if (in_quotes && *ip == ' ') {
-            *ip = 0xFF;
-        }
-        if (in_quotes && *ip == '.') {
-            *ip = 0xFE;
-        }
-        if (in_quotes && *ip == '=') {
-            *ip = 0xFD;
-        }
-        ip++;
     }
-
-    if (FAILED(cstring_replace(target, STRINGSIZE, needle, replacement)))
-        return kPreprocessorReplaceFailed;
-
-    ip = target;
-    while (*ip) {
-        if (*ip == 0xFF) *ip = ' ';
-        if (*ip == 0xFE) *ip = '.';
-        if (*ip == 0xFD) *ip = '=';
-        ip++;
-    }
+    buf[len] = '\0';
+    strcpy(target, buf);
 
     return kOk;
 }

@@ -67,11 +67,24 @@ int TraceLines(const char *target) {
                 char buf[STRINGSIZE], buff[10];
                 char *ename, *cpos = NULL;
                 memcpy(buf, p, STRINGSIZE);
-                i = 0;
-                while (!(buf[i] == 0 && buf[i + 1] == 0)) i++;
-                while (i > 0) {
-                    if (buf[i] == '|') cpos = &buf[i];
-                    i--;
+                // fixed in PicoMite 6aa8870
+                // The loader's note "'|line" is the first '|' outside a string constant;
+                // one inside a string is not the note. A line number and a label are
+                // binary and stepped over, as a byte of them may be a '"'.
+                bool in_quotes = false;
+                for (i = 0; i < STRINGSIZE - 1 && !(buf[i] == 0 && buf[i + 1] == 0); i++) {
+                    if (buf[i] == 0) {
+                        in_quotes = false;                              // a string ends with its element
+                    } else if (!in_quotes && buf[i] == T_LINENBR) {
+                        i += 2;
+                    } else if (!in_quotes && buf[i] == T_LABEL) {
+                        i += (unsigned char) buf[i + 1] + 1;
+                    } else if (buf[i] == '"') {
+                        in_quotes = !in_quotes;
+                    } else if (buf[i] == '|' && !in_quotes) {
+                        cpos = &buf[i];
+                        break;
+                    }
                 }
                 if (cpos != NULL) {
                     display_puts("[");

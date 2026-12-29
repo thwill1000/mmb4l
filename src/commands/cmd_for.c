@@ -129,6 +129,7 @@ void cmd_for(void) {
             const CommandToken cmd = commandtbl_decode(p);
             if (cmd == cmdFOR) t++;                                 // count the FOR
             if (cmd == cmdNEXT) {                                   // is it NEXT
+                // fixed in PicoMite ee680d4
                 // Scan the NEXT's whole argument list for our variable as a whole
                 // word, so that "row" does not match the tail of "nrow".
                 const char *xstart = p + sizeof(CommandToken);      // point to after the NEXT token

@@ -253,7 +253,10 @@ MmResult error_throw_ex(MmResult result, const char *msg, ...) {
 #endif
 
 MmResult error_throw(MmResult result) {
-    return error_throw_ex(result, mmresult_to_string(result));
+    // fixed in PicoMite 6aa8870
+    // The text is finished, and may hold a file name: it goes in as '$', so a
+    // % or $ in the name is not read as a format.
+    return error_throw_ex(result, "$", mmresult_to_string(result));
 }
 
 uint8_t error_to_exit_code(MmResult result) {

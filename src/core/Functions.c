@@ -86,6 +86,7 @@ void fun_abs(void) {
     MMFLOAT f;
     MMINTEGER i64;
 
+    // fixed in PicoMite 16d0413
     targ = T_NOTYPE;
     (void) evaluate(ep, &f, &i64, &s, &targ, false);                 // get the value and type of the argument
     if (targ & T_STR) error_throw_legacy("Expected a number");
@@ -156,6 +157,7 @@ void fun_exp(void) {
 
 // Truncate an expression to the next whole number less than or equal to the argument.
 void fun_int(void) {
+    // fixed in PicoMite a40112b
     iret = FloatToInt64(floor(getnumber(ep)));
     targ = T_INT;
 }
@@ -165,6 +167,7 @@ void fun_int(void) {
 // Truncate a number to a whole number by eliminating the decimal point and all characters
 // to the right of the decimal point.
 void fun_fix(void) {
+    // fixed in PicoMite a40112b
     iret = FloatToInt64(trunc(getnumber(ep)));
     targ = T_INT;
 }
@@ -407,6 +410,7 @@ void fun_tab(void) {
     char *p = sret;
     int x = -1, y = -1;
     ON_FAILURE_ERROR(display_get_cursor_pos(false, &x, &y));
+    // fixed in PicoMite ee680d4
     // x counts from 0 and the column asked for from 1, so the next character
     // is printed in column x + 1.
     if (x + 1 > i) {

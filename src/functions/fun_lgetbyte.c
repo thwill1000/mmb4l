@@ -51,6 +51,7 @@ void fun_lgetbyte(void) {
     if (argc != 3) ERROR_ARGUMENT_COUNT;
 
     void *pvar = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(pvar);  // fixed in PicoMite 6aa8870
     char *s = NULL;
     if (g_var_tbl[g_current_var_idx ].type & T_INT) {
         if (g_var_tbl[g_current_var_idx ].dims[1] != 0) ERROR_INVALID_VARIABLE;

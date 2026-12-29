@@ -44,6 +44,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "../common/mmb4l.h"
 #include "../common/error.h"
+#include "../common/parse.h"
 #include "../common/streamio.h"
 
 void fun_lgetstr(void) {
@@ -55,6 +56,7 @@ void fun_lgetstr(void) {
     getargs(&ep, 5, DELIM_COMMA);
     if (argc != 5) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -84,18 +86,19 @@ void fun_lgetstr(void) {
 void fun_linput(void) {
     getargs(&ep, 5, DELIM_COMMA);
     if (argc != 5) ERROR_ARGUMENT_COUNT;
-    void *ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    void *ptr = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr);
     if (!(vartbl[VarIndex].type & T_INT)) ERROR_ARG_NOT_INTEGER_ARRAY(1);
     if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
     if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
     if (vartbl[VarIndex].type & T_CONST) ERROR_CANNOT_CHANGE_A_CONSTANT;
-    int64_t *dest = (int64_t *) ptr1;
+    int64_t *dest = (int64_t *) ptr;
     const int capacity = (vartbl[VarIndex].dims[0] - mmb_options.base) * 8;
     const int fnbr = parse_file_number(argv[2], true);
     if (fnbr == -1) ON_FAILURE_ERROR(kFileInvalidFileNumber);
     const int nbr = getint(argv[4], 0, capacity);
     if (fnbr == 0 || !streamio_is_file(fnbr)) error_throw_ex(kError, "Input from file only");
-    dest[0] = (int64_t) streamio_read(fnbr, (char *) &dest[1], nbr);
+    dest[0] = (int64_t) streamio_read(fnbr, (char *) &dest[1], (size_t) nbr);
     g_integer_rtn = dest[0];
     g_rtn_type = T_INT;
 }

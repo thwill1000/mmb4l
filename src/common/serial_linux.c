@@ -65,7 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define	COM_DEFAULT_INTERRUPT_COUNT  1
 
 #define ERROR_COM_SPECIFICATION        error_throw_ex(kError, "COM specification")
-#define ERROR_UNSUPPORTED_BAUDRATE(i)  error_throw_ex(kError, "Unsupported baudrate: %", i)
+#define ERROR_UNSUPPORTED_BAUDRATE(i)  error_throw_ex(kError, "Unsupported baudrate: $", i)
 
 typedef enum { PARITY_NONE, PARITY_EVEN, PARITY_ODD } Parity;
 
@@ -241,7 +241,12 @@ static void serial_parse_comspec(const char* comspec_str, ComSpec *comspec) {
     if (argc >= 3 && *argv[2]) {
         int64_t i = getinteger(argv[2]);
         comspec->speed = serial_int_to_speed(i);
-        if (!comspec->speed) ERROR_UNSUPPORTED_BAUDRATE(i);
+        // fixed in PicoMite 6aa8870
+        if (!comspec->speed) {
+            char buf[24];
+            sprintf(buf, "%" PRId64, i);
+            ERROR_UNSUPPORTED_BAUDRATE(buf);
+        }
     }
 
     // Buffer size as a number.

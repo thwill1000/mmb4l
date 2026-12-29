@@ -67,6 +67,7 @@ void cmd_input(void) {
         // is the first argument a prompt?
         // if so, print it followed by an optional question mark
         if(argc >= 3 && *argv[0] == '"' && (*argv[1] == ',' || *argv[1] == ';')) {
+            // fixed in PicoMite ee680d4
             display_puts(getCstring(argv[0]));                      // the prompt is a string expression
             if(*argv[1] == ';') display_puts("? ");
             i = 2;

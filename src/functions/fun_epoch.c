@@ -74,6 +74,7 @@ void fun_epoch(void) {
     int h = atoi(argv[6]);
     int min = atoi(argv[8]);
     int s = atoi(argv[10]);
+    // fixed in PicoMite ee680d4
     if (h < 0 || h > 23 || min < 0 || min > 59 || s < 0 || s > 59) ERROR_INVALID("time");
 
     struct tm tmbuf = { 0 };

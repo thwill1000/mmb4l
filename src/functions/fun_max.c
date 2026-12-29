@@ -53,6 +53,7 @@ void do_max_min(int cmp) {
     MMFLOAT nbr, f;
     getargs(&ep, (MAX_ARG_COUNT * 2) - 1, DELIM_COMMA);
     if((argc & 1) != 1) ERROR_SYNTAX;
+    // fixed in PicoMite 50c9aa0
     nbr = getnumber(argv[0]);
     for(i = 2; i < argc; i += 2) {
         f = getnumber(argv[i]);

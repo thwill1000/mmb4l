@@ -33,6 +33,7 @@ add_test("test_dir_given_invalid_flag")
 add_test("test_eof")
 add_test("test_eof_errors")
 add_test("test_inputstr")
+add_test("test_linput")
 add_test("test_kill")
 add_test("test_loc")
 add_test("test_loc_errors")
@@ -334,6 +335,32 @@ Sub test_inputstr()
   On Error Skip 1
   s$ = Input$(28, MAX_FILE_NBR% + 1)
   assert_raw_error(INVALID_FILE_NBR_ERR$)
+End Sub
+
+Sub test_linput()
+  MkDir TMPDIR$
+
+  Const f$ = TMPDIR$ + "/test_linput"
+  Open f$ For Output As #1
+  Print #1, "Hello World";
+  Close #1
+
+  Open f$ For Input As #1
+  Local bytes%(BASE% + 10)
+  Local nbr% = LInput(bytes%(), #1, 5)
+  assert_int_equals(5, nbr%)
+  assert_int_equals(5, LLen(bytes%()))
+  assert_string_equals("Hello", LGetStr$(bytes%(), 1, 5))
+
+  nbr% = LInput(bytes%(), #1, 20)
+  assert_int_equals(6, nbr%)
+  assert_int_equals(6, LLen(bytes%()))
+  assert_string_equals(" World", LGetStr$(bytes%(), 1, 6))
+
+  nbr% = LInput(bytes%(), #1, 0)
+  assert_int_equals(0, nbr%)
+  assert_int_equals(0, LLen(bytes%()))
+  Close #1
 End Sub
 
 Sub test_kill()

@@ -289,6 +289,7 @@ void MadgwickQuaternionUpdate(MMFLOAT ax, MMFLOAT ay, MMFLOAT az, MMFLOAT gx, MM
             s3 = -_2q1 * (2.0 * q2q4 - _2q1q3 - ax) + _2q4 * (2.0 * q1q2 + _2q3q4 - ay) - 4.0 * q3 * (1.0 - 2.0 * q2q2 - 2.0 * q3q3 - az) + (-_4bx * q3 - _2bz * q1) * (_2bx * (0.5 - q3q3 - q4q4) + _2bz * (q2q4 - q1q3) - mx) + (_2bx * q2 + _2bz * q4) * (_2bx * (q2q3 - q1q4) + _2bz * (q1q2 + q3q4) - my) + (_2bx * q1 - _4bz * q3) * (_2bx * (q1q3 + q2q4) + _2bz * (0.5 - q2q2 - q3q3) - mz);
             s4 = _2q2 * (2.0 * q2q4 - _2q1q3 - ax) + _2q3 * (2.0 * q1q2 + _2q3q4 - ay) + (-_4bx * q4 + _2bz * q2) * (_2bx * (0.5 - q3q3 - q4q4) + _2bz * (q2q4 - q1q3) - mx) + (-_2bx * q1 + _2bz * q3) * (_2bx * (q2q3 - q1q4) + _2bz * (q1q2 + q3q4) - my) + _2bx * q2 * (_2bx * (q1q3 + q2q4) + _2bz * (0.5 - q2q2 - q3q3) - mz);
             norm = sqrt(s1 * s1 + s2 * s2 + s3 * s3 + s4 * s4);    // normalise step magnitude
+            // fixed in PicoMite ee680d4
             if (norm != 0.0) {  // 0 at rest: no correction, and 1/0 would make q[] NaN for good
                 norm = 1.0/norm;
                 s1 *= norm;
@@ -321,6 +322,7 @@ void MadgwickQuaternionUpdate(MMFLOAT ax, MMFLOAT ay, MMFLOAT az, MMFLOAT gx, MM
             // roll (x-axis rotation)
             MMFLOAT t0 = +2.0 * (q1 * q2 + q3 * q4);
             MMFLOAT t1 = +1.0 - 2.0 * (q2 * q2 + ysqr);
+            // fixed in PicoMite ee680d4
             *roll = atan2(t0, t1) * ANGLE_CONVERSION;
 
             // pitch (y-axis rotation)
@@ -429,6 +431,7 @@ void MahonyQuaternionUpdate(MMFLOAT ax, MMFLOAT ay, MMFLOAT az, MMFLOAT gx, MMFL
             // roll (x-axis rotation)
             MMFLOAT t0 = +2.0 * (q1 * q2 + q3 * q4);
             MMFLOAT t1 = +1.0 - 2.0 * (q2 * q2 + ysqr);
+            // fixed in PicoMite ee680d4
             *roll = atan2(t0, t1) * ANGLE_CONVERSION;
 
             // pitch (y-axis rotation)
@@ -670,6 +673,7 @@ uint16_t crc12(const uint8_t *array, uint16_t length, const uint16_t polynome,
                const uint16_t startmask, const uint16_t endmask,
                const uint8_t reverseIn, const uint8_t reverseOut)
 {
+  // fixed in PicoMite ee680d4
   uint16_t crc = startmask & 0x0FFF;
   while (length--)
   {
@@ -1247,10 +1251,15 @@ void cmd_math(void){
 				} else if(a2float!=NULL && a1float==NULL){
 					for(i=0; i< card1;i++)(*a2float++) = ((t & T_INT) ? (MMFLOAT)i64 : f) * ((MMFLOAT)*a1int++);
 				} else if(a2float==NULL && a1float!=NULL){
+					// fixed in PicoMite ee680d4
 					// a float scale is not rounded first, only the product when it is stored
 					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(((t & T_INT) ? (MMFLOAT)i64 : f) * (*a1float++));
 				} else {
-					for(i=0; i< card1;i++)(*a2int++) = (t & T_INT) ? i64 * (*a1int++) : FloatToInt64(f * (MMFLOAT)(*a1int++));
+					// fixed in PicoMite ee680d4
+					// From integers into integers a fractional scale cuts the fraction
+					// off, as the PicoMite and the CMM2 store the product; only a float
+					// source is rounded.
+					for(i=0; i< card1;i++)(*a2int++) = (t & T_INT) ? i64 * (*a1int++) : FloatToInt64(trunc(f * (MMFLOAT)(*a1int++)));
 				}
 			} else {
 				if(a2float!=NULL && a1float!=NULL){
@@ -1438,6 +1447,7 @@ void cmd_math(void){
 				}
 			} else {
 				while(card--){
+					// fixed in PicoMite ee680d4
 					*a3int++ = *a1int++ | *a2int++;
 				}
 			}
@@ -1454,6 +1464,7 @@ void cmd_math(void){
 				}
 			} else {
 				while(card--){
+					// fixed in PicoMite ee680d4
 					*a3int++ = *a1int++ ^ *a2int++;
 				}
 			}
@@ -1873,6 +1884,7 @@ void cmd_math(void){
 			card=parsefloatrarray(argv[8],&q,5,1, dims, true);
 			if(card!=5)error_throw_legacy("Argument 4 must be a 5 element floating point array");
 			MMFLOAT sineterm= sin(theta/2.0/ANGLE_CONVERSION);
+			// fixed in PicoMite ee680d4
 			q[0]=cos(theta/2.0/ANGLE_CONVERSION);  // OPTION ANGLE for both terms
 			q[1]=x* sineterm;
 			q[2]=y* sineterm;
@@ -2073,8 +2085,16 @@ void cmd_math(void){
 			card2=parsenumberarray(argv[2], &a2float, &a2int, 3, 0, dims, false);
 			card3=parsenumberarray(argv[6], &a3float, &a3int, 4, 0, dims, true);
 			if((card1 != card2) || (card1!=card3))error_throw_legacy("Size mismatch");
+			// fixed in MMB4W b1a0586
+			// The arrays themselves are compared, whatever their types: the
+			// pointers of the other type are all NULL and so always equal.
+			{
+				const void *p1 = a1int ? (void *)a1int : (void *)a1float;
+				const void *p2 = a2int ? (void *)a2int : (void *)a2float;
+				const void *p3 = a3int ? (void *)a3int : (void *)a3float;
+				if((p1==p2) || (p1==p3) || (p2==p3))error_throw_legacy("Arrays must be different");
+			}
 			if(a3int!=NULL){
-				if((a1int==a2int) || (a1int==a3int) || (a2int==a3int))error_throw_legacy("Arrays must be different");
 				for(i=0; i< card1;i++){
 					if(a1int!=NULL)tmp1=(MMFLOAT)*a1int++;
 					else tmp1=*a1float++;
@@ -2084,7 +2104,6 @@ void cmd_math(void){
 					*a3int++=FloatToInt64(tmp3);
 				}
 			} else {
-				if((a1float==a2float) || (a1float==a3float) || (a2float==a3float))error_throw_legacy("Arrays must be different");
 				for(i=0; i< card1;i++){
 					if(a1int!=NULL)tmp1=(MMFLOAT)*a1int++;
 					else tmp1=*a1float++;
@@ -2448,6 +2467,7 @@ void fun_math(void){
 			if(argc>5 && *argv[6])startmask=getint(argv[6],0,255);
 			if(argc>7 && *argv[8])endmask=getint(argv[8],0,255);
 			if(argc>9 && *argv[10])reverseIn=getint(argv[10],0,1);
+			// fixed in PicoMite ee680d4
 			if(argc==13 && *argv[12])reverseOut=getint(argv[12],0,1);
 			for(i=0;i<length;i++){
 				if(a1float){
@@ -2483,6 +2503,7 @@ void fun_math(void){
 			if(argc>5 && *argv[6])startmask=getint(argv[6],0,4095);
 			if(argc>7 && *argv[8])endmask=getint(argv[8],0,4095);
 			if(argc>9 && *argv[10])reverseIn=getint(argv[10],0,1);
+			// fixed in PicoMite ee680d4
 			if(argc==13 && *argv[12])reverseOut=getint(argv[12],0,1);
 			for(i=0;i<length;i++){
 				if(a1float){
@@ -2518,6 +2539,7 @@ void fun_math(void){
 			if(argc>5 && *argv[6])startmask=getint(argv[6],0,65535);
 			if(argc>7 && *argv[8])endmask=getint(argv[8],0,65535);
 			if(argc>9 && *argv[10])reverseIn=getint(argv[10],0,1);
+			// fixed in PicoMite ee680d4
 			if(argc==13 && *argv[12])reverseOut=getint(argv[12],0,1);
 			for(i=0;i<length;i++){
 				if(a1float){
@@ -2553,6 +2575,7 @@ void fun_math(void){
 			if(argc>5 && *argv[6])startmask=getint(argv[6],0,0xFFFFFFFF);
 			if(argc>7 && *argv[8])endmask=getint(argv[8],0,0xFFFFFFFF);
 			if(argc>9 && *argv[10])reverseIn=getint(argv[10],0,1);
+			// fixed in PicoMite ee680d4
 			if(argc==13 && *argv[12])reverseOut=getint(argv[12],0,1);
 			for(i=0;i<length;i++){
 				if(a1float){
@@ -2589,13 +2612,16 @@ void fun_math(void){
 			if(argc==5) direction=getint(argv[4],-1,1);
 			if(direction==0)error_throw_legacy("Valid are -1 and 1");
 			arraylength=parsenumberarray(argv[0],&a1float,&a1int,1,1,dims, false);
+			// fixed in PicoMite ee680d4
 			// The first sample at or past the level whose predecessor is on the
 			// other side, as in PicoMite; the older pattern search stopped three
 			// and five samples before the end and missed a crossing there.
 			for(int i=1; i<arraylength && found==-1; i++){
 				MMFLOAT before = a1float ? a1float[i-1] : (MMFLOAT)a1int[i-1];
 				MMFLOAT here = a1float ? a1float[i] : (MMFLOAT)a1int[i];
-				if((direction==1 && before<crossing && here>=crossing) || (direction==-1 && before>crossing && here<=crossing)) found=i;
+				// fixed in PicoMite ec27921
+				// The index as the array numbers it, under OPTION BASE 1 too; -1 if none.
+				if((direction==1 && before<crossing && here>=crossing) || (direction==-1 && before>crossing && here<=crossing)) found=i+mmb_options.base;
 			}
 			targ=T_INT;
 			iret=found;
@@ -2658,6 +2684,7 @@ void fun_math(void){
 				getargs(&tp, 1, DELIM_COMMA);
 				if(!(argc == 1)) error_throw_legacy("Argument count");
 				parsenumberarray(argv[0],&a1float,&a1int,1,2,dims, false);
+				// fixed in PicoMite ee680d4
 				numcols=dims[0]+1-mmb_options.base;
 				numrows=dims[1]+1-mmb_options.base;
 				df=(numcols-1)*(numrows-1);
@@ -2743,7 +2770,11 @@ void fun_math(void){
 		if(tp) {
 			getargs(&tp, 1, DELIM_COMMA);
 			if(!(argc == 1)) error_throw_legacy("Argument count");
-			fret=log10(getnumber(argv[0]));
+			// fixed in PicoMite 6aa8870
+			MMFLOAT f = getnumber(argv[0]);
+			if(f == 0) error_throw_legacy("Divide by zero");     // as LOG() says it
+			if(f < 0) error_throw_legacy("Negative argument");
+			fret=log10(f);
 			targ=T_NBR;
 			return;
 		}
@@ -3334,6 +3365,7 @@ MMFLOAT determinant(MMFLOAT **matrix,int size)
 {
    MMFLOAT s=1,det=0;
    int i,j,m,n,c;
+   // fixed in PicoMite c994e92
    if (size==0)
        return 1;
    if (size==1)

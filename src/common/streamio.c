@@ -178,7 +178,7 @@ bool streamio_is_serial(int fnbr) {
     return file_table[fnbr].type == fet_serial;
 }
 
-int streamio_loc(int fnbr) {
+int64_t streamio_loc(int fnbr) {
     ON_FAILURE_ERROR_EX(file_validate_fnbr(fnbr), -1);
 
     switch (file_table[fnbr].type) {
@@ -189,7 +189,8 @@ int streamio_loc(int fnbr) {
             errno = 0;
             long int result = ftell(file_table[fnbr].file_ptr);
             if (result == -1L) THROW_ERROR(errno, -1);
-            RETURN_INT((int) (result + 1));
+            // fixed in CMM2 0bb9911
+            return (int64_t) result + 1;  // a position past 2 GB as it is
 
         case fet_serial:
             RETURN_INT(serial_rx_queue_size(fnbr));
@@ -199,7 +200,7 @@ int streamio_loc(int fnbr) {
     }
 }
 
-int streamio_lof(int fnbr) {
+int64_t streamio_lof(int fnbr) {
     ON_FAILURE_ERROR_EX(file_validate_fnbr(fnbr), -1);
 
     switch (file_table[fnbr].type) {
@@ -215,7 +216,8 @@ int streamio_lof(int fnbr) {
             long int result = ftell(f);
             if (result == -1L) THROW_ERROR(errno, -1);
             if (FAILED(fseek(f, current, SEEK_SET))) THROW_ERROR(errno, -1);
-            RETURN_INT((int) result);
+            // fixed in CMM2 0bb9911
+            return (int64_t) result;  // a size past 2 GB as it is
         }
 
         case fet_serial:
@@ -323,9 +325,9 @@ MmResult streamio_readln(int fnbr, char *buf, size_t buf_sz) {
     RETURN_RESULT(kOk);
 }
 
-void streamio_seek(int fnbr, int idx) {
+void streamio_seek(int fnbr, int64_t idx) {
     ON_FAILURE_ERROR(file_validate_fnbr(fnbr));
-    if (idx < 1) THROW_ERROR_VOID(INTERNAL_FAULT_EX("invalid seek offset < 1: %d", idx));
+    if (idx < 1) THROW_ERROR_VOID(INTERNAL_FAULT_EX("invalid seek offset < 1: %" PRId64, idx));
 
     if (file_table[fnbr].type == fet_closed) {
         THROW_ERROR_VOID(kFileNotOpen);
@@ -340,7 +342,8 @@ void streamio_seek(int fnbr, int idx) {
 #else
     if (FAILED(file_fsync(fileno(f)))) THROW_ERROR_VOID(errno);
 #endif
-    if (FAILED(fseek(f, idx - 1, SEEK_SET))) THROW_ERROR_VOID(errno); // MMBasic indexes from 1, not 0.
+    // fseeko() takes the whole 64-bit offset; fseek() takes a long.
+    if (FAILED(fseeko(f, (off_t) (idx - 1), SEEK_SET))) THROW_ERROR_VOID(errno); // MMBasic indexes from 1, not 0.
 }
 
 MmResult streamio_ungetc(int fnbr, int ch) {

@@ -58,6 +58,7 @@ static void longstring_append(const char *tp) {
     getargs(&tp, 3, DELIM_COMMA);
     if (argc != 3) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -79,6 +80,7 @@ static void longstring_clear(const char *tp) {
     getargs(&tp, 1, DELIM_COMMA);
     if (argc != 1) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -97,6 +99,7 @@ static void longstring_copy(const char *tp) {
     getargs(&tp, 3, DELIM_COMMA);
     if (argc != 3) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -106,6 +109,7 @@ static void longstring_copy(const char *tp) {
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
     j = (vartbl[VarIndex].dims[0] - mmb_options.base);
     ptr2 = findvar(argv[2], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr2);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(2);
@@ -128,6 +132,7 @@ static void longstring_concat(const char *tp) {
     getargs(&tp, 3, DELIM_COMMA);
     if (argc != 3) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -137,6 +142,7 @@ static void longstring_concat(const char *tp) {
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
     j = (vartbl[VarIndex].dims[0] - mmb_options.base);
     ptr2 = findvar(argv[2], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr2);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(2);
@@ -158,6 +164,7 @@ static void longstring_lcase(const char *tp) {
     getargs(&tp, 1, DELIM_COMMA);
     if (argc != 1) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -181,6 +188,7 @@ static void longstring_left(const char *tp) {
     getargs(&tp, 5, DELIM_COMMA);
     if (argc != 5) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -189,6 +197,7 @@ static void longstring_left(const char *tp) {
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
     j = (vartbl[VarIndex].dims[0] - mmb_options.base);
     ptr2 = findvar(argv[2], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr2);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(2);
@@ -213,6 +222,7 @@ static void longstring_load(const char *tp) {
     int64_t nbr = getinteger(argv[2]);
     i = nbr;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -240,6 +250,7 @@ static void longstring_mid(const char *tp) {
     getargs(&tp, 7, DELIM_COMMA);
     if (argc != 7) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -248,6 +259,7 @@ static void longstring_mid(const char *tp) {
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
     j = (vartbl[VarIndex].dims[0] - mmb_options.base);
     ptr2 = findvar(argv[2], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr2);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(2);
@@ -293,6 +305,7 @@ static void longstring_print(const char *tp) {
 
     if (argc >= 1) {
         ptr1 = findvar(argv[i], V_FIND | V_EMPTY_OK);
+        ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
         if (vartbl[VarIndex].type & T_INT) {
             if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
             if (vartbl[VarIndex].dims[0] <= 0) {  // Not an array
@@ -331,6 +344,7 @@ static void longstring_replace(const char *tp) {
     getargs(&tp, 5, DELIM_COMMA);
     if (argc != 5) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -351,6 +365,7 @@ static void longstring_resize(const char *tp) {
     getargs(&tp, 3, DELIM_COMMA);
     if (argc != 3) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -372,6 +387,7 @@ static void longstring_right(const char *tp) {
     getargs(&tp, 5, DELIM_COMMA);
     if (argc != 5) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -380,6 +396,7 @@ static void longstring_right(const char *tp) {
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
     j = (vartbl[VarIndex].dims[0] - mmb_options.base);
     ptr2 = findvar(argv[2], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr2);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(2);
@@ -406,6 +423,7 @@ void longstring_setbyte(const char *tp) {
     getargs(&tp, 5, DELIM_COMMA);
     if (argc != 5) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
@@ -428,12 +446,14 @@ void longstring_trim(const char *tp) {
     getargs(&tp, 3, DELIM_COMMA);
     if (argc != 3) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);
         dest = (int64_t *)ptr1;
         q = (char *)&dest[1];
     } else ERROR_ARG_NOT_INTEGER_ARRAY(1);
+    // fixed in PicoMite ee680d4
     trim = getint(argv[2], 0, dest[0]);  // 0 trims nothing, the length trims all
     i = dest[0] - trim;
     p = q + trim;
@@ -449,6 +469,7 @@ void longstring_ucase(const char *tp) {
     getargs(&tp, 1, DELIM_COMMA);
     if (argc != 1) ERROR_ARGUMENT_COUNT;
     ptr1 = findvar(argv[0], V_FIND | V_EMPTY_OK);
+    ERROR_ON_LONGSTRING_ELEMENT(ptr1);  // fixed in PicoMite 6aa8870
     if (vartbl[VarIndex].type & T_INT) {
         if (vartbl[VarIndex].dims[1] != 0) ERROR_INVALID_VARIABLE;
         if (vartbl[VarIndex].dims[0] <= 0) ERROR_ARG_NOT_INTEGER_ARRAY(1);

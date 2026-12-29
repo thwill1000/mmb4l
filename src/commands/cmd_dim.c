@@ -123,6 +123,7 @@ void cmd_dim(void) {
                 type |= V_LOCAL;                                    // local if defined in a sub/fun
             }
 
+            // fixed in PicoMite ee680d4
             // The data of a STATIC is a global variable of the same name, owned
             // by the SUB or FUNCTION it is declared in (vartbl_owner), and so
             // apart from other variables and from other routines' statics.
@@ -131,6 +132,7 @@ void cmd_dim(void) {
                 if (LocalIndex == 0) error_throw_legacy("Invalid here");
                 // The routine this runs in is the innermost call frame that has
                 // one (a GOSUB has none).
+                // fixed in PicoMite b0f448e
                 const char *def = NULL;
                 for (k = gosubindex - 1; k >= 0 && def == NULL; k--) def = substack[k];
                 if (def == NULL) error_throw_legacy("Invalid here");
@@ -194,6 +196,10 @@ void cmd_dim(void) {
 
             // if it is a STATIC var create a local var pointing to the global var
             if(StaticVar) {
+                // fixed in PicoMite 74ed383
+                // Cut the text again where the char was restored above, so that
+                // findvar() reads the name, its dimensions and LENGTH but not "= value".
+                *chPosit = 0;
                 tv = findvar(argv[i], typeSave | V_LOCAL | V_NOFIND_NULL);                        // check if the local variable exists
                 if(tv != NULL) error_throw_legacy("$ already declared", argv[i]);
                 tv = findvar(argv[i], typeSave | V_LOCAL | V_FIND | V_DIM_VAR);                   // create the variable

@@ -1295,7 +1295,7 @@ TEST_F(ParseTest, ParsePinNum_GivenUnknownVariable_Fails) {
     EXPECT_EQ(0, pin_num);
     EXPECT_EQ(false, is_gp);
     EXPECT_EQ(ProgMemory + 6, p);
-    EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+    EXPECT_STREQ("0 is invalid (valid is 1 to 43)", error_msg);
 
     // Note failure MmResult is not currently reported because error is picked up in a legacy
     // routine that uses longjmp().
@@ -1559,7 +1559,7 @@ TEST_F(ParseTest, ParseSpriteId_GivenNotSimulatingClassicMmBasic_RespectsLimits)
 
         MmSurfaceId actual_sprite_id = -1;
         EXPECT_EQ(kGraphicsInvalidSprite, parse_sprite_id(p, 0x0, &actual_sprite_id));
-        EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+        EXPECT_STREQ("-1 is invalid (valid is 1 to 255)", error_msg);
     }
 
     // 0 is not a valid sprite id.
@@ -1572,7 +1572,7 @@ TEST_F(ParseTest, ParseSpriteId_GivenNotSimulatingClassicMmBasic_RespectsLimits)
         MmSurfaceId actual_sprite_id = -1;
         EXPECT_EQ(kOk, parse_sprite_id(p, 0x0, &actual_sprite_id));
         // Currently reports error through legacy error reporting.
-        EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+        EXPECT_STREQ("0 is invalid (valid is 1 to 255)", error_msg);
     }
 
     // Minimum sprite id = 1.
@@ -1610,7 +1610,7 @@ TEST_F(ParseTest, ParseSpriteId_GivenNotSimulatingClassicMmBasic_RespectsLimits)
 
         MmSurfaceId actual_sprite_id = -1;
         EXPECT_EQ(kGraphicsInvalidSprite, parse_sprite_id(p, 0x0, &actual_sprite_id));
-        EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+        EXPECT_STREQ("256 is invalid (valid is 1 to 255)", error_msg);
     }
 }
 
@@ -1636,7 +1636,7 @@ TEST_F(ParseTest, ParseSpriteId_GivenSimulatingClassicMmBasic_RespectsLimits_And
 
             MmSurfaceId actual_sprite_id = -1;
             EXPECT_EQ(kOk, parse_sprite_id(p, 0x0, &actual_sprite_id));
-            EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+            EXPECT_STREQ("0 is invalid (valid is 1 to 64)", error_msg);
         }
 
         // Minimum sprite id = 1.
@@ -1674,7 +1674,7 @@ TEST_F(ParseTest, ParseSpriteId_GivenSimulatingClassicMmBasic_RespectsLimits_And
 
             MmSurfaceId actual_sprite_id = -1;
             EXPECT_EQ(kGraphicsInvalidSprite, parse_sprite_id(p, 0x0, &actual_sprite_id));
-            EXPECT_STREQ("% is invalid (valid is % to %)", error_msg);
+            EXPECT_STREQ("65 is invalid (valid is 1 to 64)", error_msg);
         }
     }
 }

@@ -112,7 +112,9 @@ void cmd_read_data(void) {
 search_again:
     while(1) {
         if(*p == 0) p++;                                            // if it is at the end of an element skip the zero marker
-        if(*p == 0 || *p == 0xff) ERROR_NO_DATA;                    // end of the program and we still need more data
+        // fixed in PicoMite 6aa8870
+        // A command token can start with 0xff (WHILE does), so only a second 0 ends the program.
+        if(*p == 0) ERROR_NO_DATA;                                  // end of the program and we still need more data
         if(*p == T_NEWLINE) lineptr = p++;
         if(*p == T_LINENBR) p += 3;
         skipspace(p);

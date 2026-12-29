@@ -176,8 +176,9 @@ static void cmd_circle_default(void) {
                 if (nf > 1 && nf < n) n = nf;  // adjust the dimensionality
                 for (int i = 0; i < nf; i++) {
                     fill = (ffptr == NULL ? fptr[i] : (MmGraphicsColour) ffptr[i]);
-                    if (fill < RGB_BLACK || fill > RGB_WHITE) {
-                        ERROR_INVALID_INTEGER_RANGE(fill, RGB_BLACK, RGB_WHITE);
+                    // -1 is no fill, as in the scalar form above and in BOX's array form.
+                    if (fill < -1 || fill > RGB_WHITE) {
+                        ERROR_INVALID_INTEGER_RANGE(fill, -1, RGB_WHITE);
                     }
                 }
             }

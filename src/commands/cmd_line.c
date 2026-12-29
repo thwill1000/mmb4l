@@ -217,6 +217,8 @@ static MmResult cmd_line_default(const char *p) {
             getargaddress(argv[8], &wptr, &wfptr, &nw);
             if (nw == 1) {
                 w = getint(argv[8], 0, 100);
+                // fixed in PicoMite 6aa8870
+                if (w == 0) return kOk;  // width 0 draws nothing
             } else if (nw > 1) {
                 if (nw > 1 && nw < n) n = nw;  // adjust the dimensionality
                 for (int i = 0; i < nw; i++) {
@@ -248,7 +250,8 @@ static MmResult cmd_line_default(const char *p) {
             y2 = y2fptr ? (int) y2fptr[i] : y2ptr[i];
             if (nw > 1) w = wfptr ? (int32_t) wfptr[i] : wptr[i];
             if (nc > 1) colour = cfptr ? (MmGraphicsColour) cfptr[i] : cptr[i];
-            result = graphics_draw_line(graphics_current, x1, y1, x2, y2, w, colour);
+            // fixed in PicoMite 6aa8870
+            if (w) result = graphics_draw_line(graphics_current, x1, y1, x2, y2, w, colour);
         }
         return result;
     }

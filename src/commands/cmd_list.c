@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "../common/streamio.h"
 #include "../common/utility.h"
 #include "../core/Commands.h"
+#include "../core/MMBasic.h"
 #include "../core/tokentbl.h"
 
 #define ERROR_NOTHING_TO_LIST  error_throw_ex(kError, "Nothing to list")
@@ -89,45 +90,6 @@ static void ListProgram(const char *p, int all) {
             if(p[0] == 0 && p[1] == 0) break;                       // end of the listing ?
         }
     }
-}
-
-/**
- * LIST PROFILE, as on the Colour Maximite 2: each line of the program with the
- * times it ran and the average microseconds it took, from OPTION PROFILING ON.
- */
-static MmResult cmd_list_profile(const char *p) {
-    if (!parse_is_end(p)) return kUnexpectedText;
-    if (CurrentLinePtr) return mmresult_ex(kError, "Invalid in a program");
-    const char *q = ProgMemory;
-    uint32_t count;
-    int64_t ns;
-    if (*q != T_NEWLINE || !profile_line_stats(q, &count, &ns)) {
-        return mmresult_ex(kError, "Profiling not enabled");
-    }
-    char b[STRINGSIZE];
-    char buf[64];
-    int ListCnt = 1;
-    while (!(*q == 0 || *q == 0xff)) {
-        if (*q == T_NEWLINE) {
-            (void) profile_line_stats(q, &count, &ns);
-            if (count) {
-                snprintf(buf, sizeof(buf), "%10u %10.1f  ", count, (double) ns / count / 1000.0);
-            } else {
-                snprintf(buf, sizeof(buf), "%10s %10s  ", "", "");
-            }
-            display_puts(buf);
-            q = llist(b, q);
-            char *marker = strstr(b, "'|");                         // the loader's file and line note
-            if (marker) *marker = '\0';
-            display_puts(b);
-            ON_FAILURE_RETURN(display_flush());
-            ListNewLine(&ListCnt, false);
-            if (q[0] == 0 && q[1] == 0) break;
-        } else {
-            q++;
-        }
-    }
-    return kOk;
 }
 
 /* qsort C-string comparison function */
@@ -247,6 +209,48 @@ static MmResult cmd_list_functions(const char *p) {
             // "bar",
             (char *) NULL };
     return cmd_list_tokens("functions", tokentbl, secondary_functions);
+}
+
+/** LIST PROFILE */
+static MmResult cmd_list_profile(const char *p) {
+    if (!parse_is_end(p)) return kUnexpectedText;
+    if (CurrentLinePtr) return mmresult_ex(kError, "Invalid in a program");
+
+    const char *q = ProgMemory;
+    uint32_t count = 0;
+    int64_t ns = 0;
+    if (*q != T_NEWLINE || !profile_line_stats(q, &count, &ns)) {
+        return mmresult_ex(kError, "Profiling not enabled");
+    }
+
+    char line[TKNBUF_SIZE];
+    char stats[64];
+    int list_count = 1;
+    while (!(*q == 0 || *q == 0xff)) {
+        if (*q == T_NEWLINE) {
+            if (!profile_line_stats(q, &count, &ns)) {
+                return mmresult_ex(kError, "Profiling not enabled");
+            }
+            if (count) {
+                snprintf(stats, sizeof(stats), "%10u %10.1f  ", count,
+                         (double) ns / count / 1000.0);
+            } else {
+                snprintf(stats, sizeof(stats), "%10s %10s  ", "", "");
+            }
+            display_puts(stats);
+            q = llist(line, q);
+            char *marker = NULL;
+            for (char *m = strstr(line, "'|"); m; m = strstr(m + 1, "'|")) marker = m;
+            if (marker) *marker = '\0';
+            display_puts(line);
+            ON_FAILURE_RETURN(display_flush());
+            ListNewLine(&list_count, false);
+            if (q[0] == 0 && q[1] == 0) break;
+        } else {
+            q++;
+        }
+    }
+    return kOk;
 }
 
 // The name LIST VARIABLES shows. The data of a STATIC is shown as its SUB or
