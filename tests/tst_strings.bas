@@ -146,7 +146,7 @@ Sub test_mid_command()
 
   On Error Skip
   Mid$(a$, 1, 10) = "cccccccccc"
-  assert_raw_error("10 is invalid (valid is 1 to 6)")
+  assert_raw_error("10 is invalid (valid is 0 to 6)")
 
   ' Test a bug that used to be in the code when the "=" token had no spaces around it.
   Mid$(a$,3,1)="c"

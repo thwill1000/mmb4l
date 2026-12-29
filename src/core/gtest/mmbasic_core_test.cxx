@@ -825,13 +825,13 @@ TEST_F(MmBasicCoreTest, FindVar_GivenTooManyDeclarations) {
         if (*error_msg) break;
     }
 
-    // The 1025'th request should fail.
+    // The first request beyond MAXVARS should fail.
     EXPECT_STREQ("Too many variables", error_msg);
-    EXPECT_EQ(1025, ii);
+    EXPECT_EQ(MAXVARS + 1, ii);
 }
 
 TEST_F(MmBasicCoreTest, FindVar_GivenArrayDimensionTooLarge) {
-    sprintf(m_program, "my_array%%(32768)");
+    sprintf(m_program, "my_array%%(%lld)", (long long) DIMTYPE_MAX + 1);
     (void) findvar(m_program, V_DIM_VAR);
 
     EXPECT_STREQ("Array bound exceeds maximum: %", error_msg);

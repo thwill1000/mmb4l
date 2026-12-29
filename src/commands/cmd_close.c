@@ -58,3 +58,12 @@ void cmd_close(void) {
         ON_FAILURE_ERROR(streamio_close(fnbr));
     }
 }
+
+/** FLUSH [#]fnbr: writes out what is buffered for file fnbr, as on the PicoMite. */
+void cmd_flush(void) {
+    getargs(&cmdline, 1, DELIM_COMMA);
+    if (argc != 1) ERROR_ARGUMENT_COUNT;
+    const int fnbr = parse_file_number(argv[0], false);
+    if (fnbr == -1) ON_FAILURE_ERROR(kFileInvalidFileNumber);
+    ON_FAILURE_ERROR(streamio_flush(fnbr));
+}

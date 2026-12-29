@@ -29,6 +29,7 @@ add_test("test_copy_word")
 add_test("test_copy_integer")
 add_test("test_copy_float")
 add_test("test_copy_given_overlap")
+add_test("test_copy_given_peek_address")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
 
@@ -384,4 +385,13 @@ Sub test_copy_given_overlap()
     assert_hex_equals(&h0B0C0D0E0FFF0102, Peek(Integer pbuf% + 16))
     assert_hex_equals(&h000000000008090A, Peek(Integer pbuf% + 24))
   EndIf
+End Sub
+
+Sub test_copy_given_peek_address()
+  Local src$ = "hello"
+  Local dst$ = "world"
+
+  Memory Copy Peek(VarAddr src$), Peek(VarAddr dst$), Len(src$) + 1
+
+  assert_string_equals("hello", dst$)
 End Sub

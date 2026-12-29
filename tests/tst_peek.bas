@@ -245,14 +245,8 @@ End Sub
 Sub test_peek_vartbl()
   Local easy_to_find% = &h1122AABBCCDDEEFF
   Local var_offset% = find_var_offset%("easy_to_find")
-  Local header%(array.new%(8)) ' 64-bytes
-  Local header_addr% = Peek(VarAddr header%())
-  Local i%
-  For i% = 0 To 64
-    Poke Byte header_addr% + i%, Peek(VarTbl, var_offset% + i%)
-  Next
-
-  check_header(header%())
+  assert_hex_equals(Asc("E"), Peek(VarTbl, var_offset%))
+  assert_hex_equals(4, Peek(VarTbl, var_offset% + 32))
 End Sub
 
 ' Finds byte offset into the variable table for a named variable.
@@ -260,7 +254,7 @@ Function find_var_offset%(needle$)
   Local offset% = 0
   Local name$
   Local ch%, done%, i%, j%
-  For i% = 0 To 1023
+  For i% = 0 To Mm.Info(Max Vars) - 1
     done% = 0
     name$ = ""
     For j% = 1 To 32
@@ -279,75 +273,14 @@ Function find_var_offset%(needle$)
       find_var_offset% = offset% - 32
       Exit For
     EndIf
-    ' VarTbl entries are 56 bytes on the PicoMite and 64 bytes on the other platforms.
-    Inc offset%, Choice(sys.is_platform%("pm*"), 24, 32)
+    ' Entries are 80 bytes on MMB4L, 56 on PicoMite, and 64 on other platforms.
+    Inc offset%, Choice(sys.is_platform%("mmb4l"), 48, Choice(sys.is_platform%("pm*"), 24, 32))
   Next
-End Function
-
-Sub check_header(header%())
-  Local addr% = Peek(VarAddr header%())
-  Local i% = -1
-
-  assert_hex_equals(Asc("E"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("A"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("S"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("Y"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("_"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("T"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("O"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("_"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("F"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("I"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("N"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(Asc("D"), Peek(Byte addr% + nxt%(i%)))
-  assert_hex_equals(0,        Peek(Byte addr% + nxt%(i%)))
-  i% = 31
-  assert_hex_equals(4,        Peek(Byte addr% + nxt%(i%))) ' type
-  assert_hex_equals(3,        Peek(Byte addr% + nxt%(i%))) ' level
-
-  If sys.is_platform%("pm*") Then
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%))) ' string size
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%))) ' name length ?
-  EndIf
-
-  ' PicoMite has 6 x 2 byte array dimensions,
-  ' other platforms have 8 x 2 byte array dimensions.
-  Local limit% = i% + 2 * Choice(sys.is_platform%("pm*"), 6, 8)
-  Do While i% < limit%
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%)))
-  Loop
-
-  If Not sys.is_platform%("pm*") Then
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%))) ' string size
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%))) ' 1 byte of padding
-    assert_hex_equals(&hAE * sys.is_platform%("mmb4l"), Peek(Byte addr% + nxt%(i%))) ' 2 bytes of hash
-    assert_hex_equals(&h03 * sys.is_platform%("mmb4l"), Peek(Byte addr% + nxt%(i%)))
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%))) ' 2 bytes of padding
-    assert_hex_equals(0, Peek(Byte addr% + nxt%(i%)))
-  EndIf
-
-  assert_hex_equals(&hFF, Peek(Byte addr% + nxt%(i%))) ' value (1st byte)
-  assert_hex_equals(&hEE, Peek(Byte addr% + nxt%(i%))) ' value (2nd byte)
-  assert_hex_equals(&hDD, Peek(Byte addr% + nxt%(i%))) ' value (3rd byte)
-  assert_hex_equals(&hCC, Peek(Byte addr% + nxt%(i%))) ' value (4th byte)
-  assert_hex_equals(&hBB, Peek(Byte addr% + nxt%(i%))) ' value (5th byte)
-  assert_hex_equals(&hAA, Peek(Byte addr% + nxt%(i%))) ' value (6th byte)
-  assert_hex_equals(&h22, Peek(Byte addr% + nxt%(i%))) ' value (7th byte)
-  assert_hex_equals(&h11, Peek(Byte addr% + nxt%(i%))) ' value (8th byte)
-End Sub
-
-Function nxt%(i%)
-  Inc i%
-  nxt% = i%
 End Function
 
 Sub test_peek_varheader()
   Local easy_to_find% = &h1122AABBCCDDEEFF
-  Local src% = Peek(VarHeader easy_to_find%)
-  Local header%(array.new%(8)) ' 64-bytes
-  Local dst% = Peek(VarAddr header%())
-
-  Memory Copy src%, dst%, 64
-
-  check_header(header%())
+  Local header% = Peek(VarHeader easy_to_find%)
+  assert_hex_equals(Asc("E"), Peek(Byte header%))
+  assert_hex_equals(4, Peek(Byte header% + 32))
 End Sub

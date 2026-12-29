@@ -126,7 +126,12 @@ MmResult vartbl_add(
 
             for (int ii = 0; ii < MAXDIM && dims[ii] != 0; ++ii) {
                 if (dims[ii] <= mmb_options.base) return kInvalidArrayDimensions;
-                heap_sz *= (dims[ii] + 1 - mmb_options.base);
+                const size_t dim_size =
+                        (size_t) dims[ii] + 1 - (size_t) mmb_options.base;
+                if (heap_sz > 0 && dim_size > memory_get_heap_size() / heap_sz) {
+                    return kOutOfMemory;
+                }
+                heap_sz *= dim_size;
             }
         } else {
             // "Empty" array used for fun/sub parameter lists.

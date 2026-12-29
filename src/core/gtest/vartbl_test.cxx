@@ -29,6 +29,10 @@ void *GetMemory(size_t size) {
     return memory + memory_count++;
 }
 
+size_t memory_get_heap_size(void) {
+    return MEMORY_MAX_HEAP_SIZE;
+}
+
 } // extern "C"
 
 #define vartbl_TEST_DIR  TMP_DIR "/VartblTest"
@@ -534,6 +538,17 @@ TEST_F(VartblTest, Add_GivenInvalidDimensions) {
         EXPECT_EQ(0, memcmp(&EMPTY_VAR, vartbl, sizeof(s_vartbl)));
         EXPECT_EQ(0, memory_count);
     }
+}
+
+TEST_F(VartblTest, Add_GivenArrayLargerThanHeap) {
+    DIMTYPE dims[MAXDIM] = { DIMTYPE_MAX, 0, 0, 0, 0, 0, 0, 0 };
+    int var_idx;
+    MmResult result = vartbl_add("global_0", T_INT, GLOBAL_VAR, dims, 0, &var_idx);
+
+    EXPECT_EQ(kOutOfMemory, result);
+    EXPECT_EQ(-1, var_idx);
+    EXPECT_EQ(0, memory_count);
+    EXPECT_EQ(0, memcmp(&EMPTY_VAR, vartbl, sizeof(s_vartbl)));
 }
 
 TEST_F(VartblTest, Add_GivenEmptyArray) {

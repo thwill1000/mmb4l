@@ -122,7 +122,7 @@ Sub test_poke_vartbl()
   Local easy_to_find% = 0
   Local offset% = find_var_offset%("easy_to_find")
   ' PicoMite has different VarTbl layout.
-  Inc offset%, Choice(sys.is_platform%("pm*"), 47, 55)
+  Inc offset%, Choice(sys.is_platform%("mmb4l"), 71, Choice(sys.is_platform%("pm*"), 47, 55))
 
   Poke VarTbl, nxt%(offset%), &h01
   Poke VarTbl, nxt%(offset%), &h23

@@ -47,6 +47,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "../common/cstring.h"
 #include "../common/error.h"
 
+#include <string.h>
+
 int tokentbl_size;
 
 /**
@@ -149,7 +151,7 @@ const struct s_tokentbl tokentbl[] = {
     { "Tab(",        T_FUN | T_STR,      0, fun_tab,     },
     { "Tan(",        T_FUN | T_NBR,      0, fun_tan      },
     { "Time$",       T_FNA | T_STR,      0, fun_time     },
-    { "Timer",       T_FNA | T_INT,      0, fun_timer    },
+    { "Timer",       T_FNA | T_NBR,      0, fun_timer    },
     { "UCase$(",     T_FUN | T_STR,      0, fun_ucase    },
     { "Val(",        T_FUN | T_NBR | T_INT, 0, fun_val   },
 
@@ -192,6 +194,17 @@ const struct s_tokentbl tokentbl[] = {
     { "MM.HPos",     T_FNA | T_INT,      0, fun_mmhpos   },
     { "MM.VPos",     T_FNA | T_INT,      0, fun_mmvpos   },
     { "MM.Width",    T_FNA | T_INT,      0, fun_mmwidth  },
+    { "Bit(",        T_FUN | T_INT,      0, fun_bit      },
+    { "Byte(",       T_FUN | T_INT,      0, fun_byte     },
+    { "Flag(",       T_FUN | T_INT,      0, fun_flag     },
+    { "MM.Flags",    T_FNA | T_INT,      0, fun_mmflags  },
+    { "MM.ErrLine",  T_FNA | T_INT,      0, fun_mmerrline },
+    { "MM.Esc",      T_FNA | T_INT,      0, fun_mmesc    },
+    { "Trim$(",      T_FUN | T_STR,      0, fun_trim     },
+    { "Base$(",      T_FUN | T_STR,      0, fun_base     },
+    { "LInput(",     T_FUN | T_INT,      0, fun_linput   },
+    { "MM.Pos",      T_FNA | T_INT,      0, fun_pos      },
+    { ">>>",         T_OPER | T_INT,     4, op_shiftright_signed },  // Read by tokenise(), see MMBasic.c
 
     { "",            0,                              0, cmd_null,    }  // This dummy entry is always at the end.
 };
@@ -249,6 +262,23 @@ FunctionToken tokentbl_get(const char *s) {
     }
     ON_FAILURE_ERROR_EX(INTERNAL_FAULT, INVALID_TOKEN);
     return INVALID_TOKEN;
+}
+
+const char *parse_keyword_from_function(const char *p, char *buf) {
+    skipspace(p);
+    if ((unsigned char) *p < C_BASETOKEN) return p;
+    const FunctionToken tok = tokentbl_peek(p);
+    const char *name = tokenname(tok);
+    if (strcmp(name, "Byte(") != 0) return p;
+    const size_t len = strlen(name);
+    if (len < 2 || name[len - 1] != '(') return p;
+    const char *rest = p + tokensize(tok);
+    if (len + strlen(rest) + 1 >= STRINGSIZE) return p;
+    memcpy(buf, name, len - 1);
+    buf[len - 1] = ' ';
+    buf[len] = '(';
+    strcpy(buf + len + 1, rest);
+    return buf;
 }
 
 #if defined(ENABLE_GTEST_EXTRAS)

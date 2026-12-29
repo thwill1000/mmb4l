@@ -5,6 +5,8 @@
 
 #include "../../serial.h"
 
+int serial_open_count = 0;
+
 MmResult serial_open(const char *comspec, int fnbr) { return kError; }
 MmResult serial_close(int fnbr) { return kError; }
 int serial_eof(int fnbr) { return -1; }

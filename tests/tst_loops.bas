@@ -70,16 +70,11 @@ End Sub
 Sub test_do_until_loop()
   Local i% = 0
 
-  On Error Ignore
   Do Until i% = 10
-    If Mm.ErrNo Then Goto skipA
-    If i% = 11 Then Exit Do
     Inc i%
   Loop
 
-skipA:
-  assert_raw_error("DO has an UNTIL test")
-  assert_int_equals(0, i%)
+  assert_int_equals(10, i%)
 End Sub
 
 Sub test_do_until_wend()
@@ -93,7 +88,7 @@ Sub test_do_until_wend()
   Wend
 
 skipB:
-  assert_raw_error("DO has an UNTIL test")
+  assert_raw_error("No matching LOOP")
   assert_int_equals(0, i%)
 End Sub
 

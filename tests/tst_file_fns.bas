@@ -21,7 +21,7 @@ Const BAD_FILE_DESCRIPTOR_ERR$ = "Bad file descriptor"
 Const FILE_ALREADY_OPEN_ERR$ = Choice(sys.is_platform%("mmb4l"), "File or device already open", "File number already open")
 Const FILE_NOT_OPEN_ERR$ = Choice(sys.is_platform%("mmb4l"), "File or device not open", "File number is not open")
 Const INVALID_FILE_NBR_ERR$ = Choice(sys.is_platform%("mmb4l"), "Invalid file number", "File number")
-Const MAX_FILE_NBR% = Choice(sys.is_platform%("mmb4w"), 128, 10)
+Const MAX_FILE_NBR% = Choice(sys.is_platform%("mmb4l") Or sys.is_platform%("mmb4w"), 128, 10)
 
 add_test("test_chdir_mkdir_rmdir")
 add_test("test_close_errors")

@@ -140,6 +140,8 @@ set(MMB4L_COMMANDS_SOURCE_FILES
     src/commands/cmd_arc.c
     src/commands/cmd_blit.c
     src/commands/cmd_box.c
+    src/commands/cmd_bit.c
+    src/commands/cmd_byte.c
     src/commands/cmd_breakpoint.c
     src/commands/cmd_call.c
     src/commands/cmd_case.c
@@ -170,6 +172,8 @@ set(MMB4L_COMMANDS_SOURCE_FILES
     src/commands/cmd_exit.c
     src/commands/cmd_exitfor.c
     src/commands/cmd_files.c
+    src/commands/cmd_flag.c
+    src/commands/cmd_flags.c
     src/commands/cmd_flash.c
     src/commands/cmd_font.c
     src/commands/cmd_for.c
@@ -252,7 +256,9 @@ set(MMB4L_FUNCTIONS_SOURCE_FILES
     src/functions/fun_atan2.c
     src/functions/fun_bin.c
     src/functions/fun_bin2str.c
+    src/functions/fun_bit.c
     src/functions/fun_bound.c
+    src/functions/fun_byte.c
     src/functions/fun_call.c
     src/functions/fun_choice.c
     src/functions/fun_chr.c
@@ -268,6 +274,7 @@ set(MMB4L_FUNCTIONS_SOURCE_FILES
     src/functions/fun_eval.c
     src/functions/fun_format.c
     src/functions/fun_field.c
+    src/functions/fun_flag.c
     src/functions/fun_gamepad.c
     src/functions/fun_hex.c
     src/functions/fun_hres.c
@@ -289,6 +296,7 @@ set(MMB4L_FUNCTIONS_SOURCE_FILES
     src/functions/fun_mmcmdline.c
     src/functions/fun_mmdevice.c
     src/functions/fun_mminfo.c
+    src/functions/fun_mmflags.c
     src/functions/fun_oct.c
     src/functions/fun_peek.c
     src/functions/fun_pin.c
@@ -357,6 +365,7 @@ set(MMB4L_COMMON_SOURCE_FILES
 )
 
 set(MMB4L_THIRD_PARTY_SOURCE_FILES
+    src/third_party/aes.c
     src/third_party/cJSON.c
     src/third_party/dr_audio.c
     src/third_party/hxcmod.c
@@ -375,6 +384,7 @@ set(MMB4L_COMMON_TEST_FILES
     src/common/mmtime_${PLATFORM}.c
     src/common/utility.c
     src/common/gtest/stubs/error_stubs.c
+    src/common/gtest/stubs/mmb4m_feature_stubs.c
 )
 
 set(MMB4L_SOURCE_FILES

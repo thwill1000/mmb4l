@@ -7,3 +7,5 @@
 
 MmResult audio_background_tasks() { return kOk; }
 MmResult audio_term() { return kOk; }
+const char *audio_state_name(void) { return "OFF"; }
+const char *audio_track_name(void) { return "OFF"; }
