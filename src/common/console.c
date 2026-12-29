@@ -139,7 +139,7 @@ static void console_track_cursor(char c) {
     if (mmb_options.codepage && c > 127) {
         printable = true;
     } else {
-        if (isprint(c)) {
+        if (isprint(c) || (unsigned char) c >= 0xC0) {
             printable = true;
         } else {
             switch (c) {
@@ -148,6 +148,12 @@ static void console_track_cursor(char c) {
                     break;
                 case '\r':
                     self.x = 0;
+                    break;
+                case '\t':
+                    if (self.x < self.width) {
+                        self.x = (self.x / 8 + 1) * 8;
+                        if (self.x > self.width - 1) self.x = self.width - 1;
+                    }
                     break;
                 case '\n':
                     self.y++;

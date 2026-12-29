@@ -27,6 +27,7 @@ char options_filename[PATH_MAX];
 
 ErrorState mmb_normal_error_state;
 ErrorState *mmb_error_state_ptr = &mmb_normal_error_state;
+int16_t vartbl_owner;
 
 LoggerLevel logger_min_level = kLoggerLevelNone;
 
