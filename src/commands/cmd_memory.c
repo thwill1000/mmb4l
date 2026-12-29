@@ -110,6 +110,9 @@ static void memory_copy_word(const char *p) {
 }
 
 static void memory_copy(const char *p) {
+    // Without a keyword the arguments start here, and a leading function
+    // such as PEEK( stays a function.
+    const char *args = p;
     char keyword[STRINGSIZE];
     p = parse_keyword_from_function(p, keyword);
     const char *p2;
@@ -125,7 +128,7 @@ static void memory_copy(const char *p) {
         memory_copy_word(p2);
     } else {
         // Assume BYTE.
-        memory_copy_byte(p);
+        memory_copy_byte(args);
     }
 }
 
@@ -179,6 +182,9 @@ static void memory_set_word(const char *p) {
 }
 
 static void memory_set(const char *p) {
+    // Without a keyword the arguments start here, and a leading function
+    // such as PEEK( stays a function.
+    const char *args = p;
     char keyword[STRINGSIZE];
     p = parse_keyword_from_function(p, keyword);
     const char *p2;
@@ -194,7 +200,7 @@ static void memory_set(const char *p) {
         memory_set_word(p2);
     } else {
         // Assume BYTE.
-        memory_set_byte(p);
+        memory_set_byte(args);
     }
 }
 

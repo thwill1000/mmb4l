@@ -47,8 +47,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "../common/cstring.h"
 #include "../common/error.h"
 
-#include <string.h>
-
 int tokentbl_size;
 
 /**
@@ -205,7 +203,6 @@ const struct s_tokentbl tokentbl[] = {
     { "LInput(",     T_FUN | T_INT,      0, fun_linput   },
     { "MM.Pos",      T_FNA | T_INT,      0, fun_pos      },
     { ">>>",         T_OPER | T_INT,     4, op_shiftright_signed },  // Read by tokenise(), see MMBasic.c
-    { "LInput(",     T_FUN | T_INT,      0, fun_linput   },
 
     { "",            0,                              0, cmd_null,    }  // This dummy entry is always at the end.
 };
@@ -263,23 +260,6 @@ FunctionToken tokentbl_get(const char *s) {
     }
     ON_FAILURE_ERROR_EX(INTERNAL_FAULT, INVALID_TOKEN);
     return INVALID_TOKEN;
-}
-
-const char *parse_keyword_from_function(const char *p, char *buf) {
-    skipspace(p);
-    if ((unsigned char) *p < C_BASETOKEN) return p;
-    const FunctionToken tok = tokentbl_peek(p);
-    const char *name = tokenname(tok);
-    if (strcmp(name, "Byte(") != 0) return p;
-    const size_t len = strlen(name);
-    if (len < 2 || name[len - 1] != '(') return p;
-    const char *rest = p + tokensize(tok);
-    if (len + strlen(rest) + 1 >= STRINGSIZE) return p;
-    memcpy(buf, name, len - 1);
-    buf[len - 1] = ' ';
-    buf[len] = '(';
-    strcpy(buf + len + 1, rest);
-    return buf;
 }
 
 #if defined(ENABLE_GTEST_EXTRAS)

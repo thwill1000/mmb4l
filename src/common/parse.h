@@ -74,8 +74,9 @@ typedef struct {
 bool parse_is_end(const char *p);
 
 /**
- * @brief  Gives a BYTE keyword argument back its text form when BYTE() is
- *         tokenised as a function, so checkstring() can still see the keyword.
+ * @brief  Gives a keyword argument back its text form when a function of the
+ *         same name took it: "PEEK(BYTE (a%))" is tokenised with the function
+ *         BYTE( since that exists, and checkstring() no longer sees "BYTE".
  *
  * @param  p    Argument, as tokenised.
  * @param  buf  At least STRINGSIZE bytes, used when \p p starts with a

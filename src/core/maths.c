@@ -1019,6 +1019,21 @@ typedef struct {
 
 static PidController *pid_channels[MAX_PID_CHANNELS + 1];
 
+// Whether the array whose data is at q1, found by the last parse, is a global
+// one, declared at level 0 or a parameter or STATIC pointing at a global's
+// data, as in PicoMite V7.0.00b4 (RequireGlobal).
+static bool pid_array_is_global(const MMFLOAT *q1) {
+    if (vartbl[VarIndex].level == 0) return true;
+    if (!(vartbl[VarIndex].type & T_PTR)) return false;
+    for (int i = 0; i < varcnt; i++) {
+        if (vartbl[i].type && vartbl[i].level == 0 && !(vartbl[i].type & T_PTR)
+                && vartbl[i].val.s == (const char *) q1) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static MMFLOAT pid_update(PidController *pid, MMFLOAT setpoint, MMFLOAT measurement) {
     const MMFLOAT error = setpoint - measurement;
     const MMFLOAT proportional = pid->Kp * error;
@@ -1057,6 +1072,10 @@ static void cmd_math_pid(const char *tp) {
         const int channel = getint(argv[0], 1, MAX_PID_CHANNELS);
         const int card = parsefloatrarray(argv[2], &q1, 2, 1, NULL, true);
         if (card != 14) error_throw_legacy("Argument 2 must be a 14 element floating point array");
+        // fixed in PicoMite 57b74f8
+        // The controller keeps using the array after this statement, so it must
+        // outlive the SUB, and a LOCAL's memory is freed when the SUB returns.
+        if (!pid_array_is_global(q1)) error_throw_legacy("Must be a global variable");
         PidController *pid = (PidController *) q1;
         if (pid->T < 0.001) error_throw_legacy("Invalid update rate");
         pid_channels[channel] = pid;
@@ -1448,7 +1467,7 @@ void cmd_math(void){
 			} else {
 				while(card--){
 					// fixed in PicoMite ee680d4
-					*a3int++ = *a1int++ | *a2int++;
+					*a3int++ = *a1int++ ^ *a2int++;
 				}
 			}
 			return;
@@ -1465,7 +1484,7 @@ void cmd_math(void){
 			} else {
 				while(card--){
 					// fixed in PicoMite ee680d4
-					*a3int++ = *a1int++ ^ *a2int++;
+					*a3int++ = *a1int++ | *a2int++;
 				}
 			}
 			return;
@@ -3239,9 +3258,10 @@ void cmd_SensorFusion(char *passcmdline){
         ax=getnumber(argv[0]);
         ay=getnumber(argv[2]);
         az=getnumber(argv[4]);
-        gx=getnumber(argv[6]);
-        gy=getnumber(argv[8]);
-        gz=getnumber(argv[10]);
+        // fixed in PicoMite ee680d4
+        gx=getnumber(argv[6])/ANGLE_CONVERSION;  // the gyro in radians/s under any OPTION ANGLE
+        gy=getnumber(argv[8])/ANGLE_CONVERSION;
+        gz=getnumber(argv[10])/ANGLE_CONVERSION;
         mx=getnumber(argv[12]);
         my=getnumber(argv[14]);
         mz=getnumber(argv[16]);
@@ -3267,9 +3287,10 @@ void cmd_SensorFusion(char *passcmdline){
         ax=getnumber(argv[0]);
         ay=getnumber(argv[2]);
         az=getnumber(argv[4]);
-        gx=getnumber(argv[6]);
-        gy=getnumber(argv[8]);
-        gz=getnumber(argv[10]);
+        // fixed in PicoMite ee680d4
+        gx=getnumber(argv[6])/ANGLE_CONVERSION;  // the gyro in radians/s under any OPTION ANGLE
+        gy=getnumber(argv[8])/ANGLE_CONVERSION;
+        gz=getnumber(argv[10])/ANGLE_CONVERSION;
         mx=getnumber(argv[12]);
         my=getnumber(argv[14]);
         mz=getnumber(argv[16]);

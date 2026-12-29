@@ -49,7 +49,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <setjmp.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdint.h>
 
 #include <SDL_atomic.h>
 
@@ -204,7 +203,7 @@ extern bool mmb_option_milliseconds;  // OPTION MILLISECONDS: TIME$ as HH:MM:SS.
 extern bool mmb_profiling;
 MmResult profile_enable(bool on);
 void profile_reset(void);
-MmResult profile_line(const char *p);
+void profile_line(const char *p);
 void profile_command(CommandToken cmd);
 void profile_sub_enter(int index, int level);
 void profile_sub_leave(int level);

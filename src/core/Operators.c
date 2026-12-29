@@ -243,18 +243,19 @@ void op_equal(void) {
 
 
 void op_shiftleft(void) {
-    if (iarg2 < 0) error_throw_legacy("Negative shift");
+    if (iarg2 < 0) error_throw_legacy("Negative shift");  // fixed in CMM2 0bb9911
     iret = (long long int)((unsigned long long int)iarg1 << (long long int)iarg2);
 }
 
 
 void op_shiftright(void) {
-    if (iarg2 < 0) error_throw_legacy("Negative shift");
+    if (iarg2 < 0) error_throw_legacy("Negative shift");  // fixed in CMM2 0bb9911
     iret = (long long int)((unsigned long long int)iarg1 >> (long long int)iarg2);
 }
 
 // >>> shifts right keeping the sign, as on the Colour Maximite 2; >> does not.
 void op_shiftright_signed(void) {
+    if (iarg2 < 0) error_throw_legacy("Negative shift");  // fixed in CMM2 0bb9911
     iret = (long long int)iarg1 >> (long long int)iarg2;
 }
 

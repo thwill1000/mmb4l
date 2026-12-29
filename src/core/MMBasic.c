@@ -122,127 +122,6 @@ bool TraceOn;                                                       // used to t
 const char *TraceBuff[TRACE_BUFF_SIZE];
 int TraceBuffIndex;                                                 // used for listing the contents of the trace buffer
 
-typedef struct {
-    size_t key;  // program offset plus one; zero marks an unused entry
-    uint32_t count;
-    int64_t ns;
-} ProfileLine;
-
-bool mmb_profiling;
-static ProfileLine *profile_lines;
-static size_t profile_capacity;
-static size_t profile_count;
-static bool profile_has_active_line;
-static size_t profile_active_offset;
-static int64_t profile_line_start_ns;
-
-static size_t profile_hash(size_t key, size_t capacity) {
-    return (key * (size_t) 2654435761u) & (capacity - 1);
-}
-
-static bool profile_grow(void) {
-    const size_t new_capacity = profile_capacity ? profile_capacity * 2 : 256;
-    if (new_capacity < profile_capacity || new_capacity > SIZE_MAX / sizeof(ProfileLine)) {
-        return false;
-    }
-
-    ProfileLine *new_lines = calloc(new_capacity, sizeof(ProfileLine));
-    if (!new_lines) return false;
-
-    for (size_t i = 0; i < profile_capacity; i++) {
-        if (profile_lines[i].key) {
-            size_t slot = profile_hash(profile_lines[i].key, new_capacity);
-            while (new_lines[slot].key) slot = (slot + 1) & (new_capacity - 1);
-            new_lines[slot] = profile_lines[i];
-        }
-    }
-
-    free(profile_lines);
-    profile_lines = new_lines;
-    profile_capacity = new_capacity;
-    return true;
-}
-
-static ProfileLine *profile_find(size_t offset) {
-    if (!profile_capacity) return NULL;
-    const size_t key = offset + 1;
-    size_t slot = profile_hash(key, profile_capacity);
-    while (profile_lines[slot].key && profile_lines[slot].key != key) {
-        slot = (slot + 1) & (profile_capacity - 1);
-    }
-    return profile_lines[slot].key ? &profile_lines[slot] : NULL;
-}
-
-static ProfileLine *profile_add(size_t offset) {
-    if ((profile_count + 1) * 10 >= profile_capacity * 7 && !profile_grow()) {
-        return NULL;
-    }
-    const size_t key = offset + 1;
-    size_t slot = profile_hash(key, profile_capacity);
-    while (profile_lines[slot].key && profile_lines[slot].key != key) {
-        slot = (slot + 1) & (profile_capacity - 1);
-    }
-    if (!profile_lines[slot].key) {
-        profile_lines[slot].key = key;
-        profile_count++;
-    }
-    return &profile_lines[slot];
-}
-
-static void profile_finish_line(int64_t now) {
-    if (profile_has_active_line) {
-        ProfileLine *line = profile_find(profile_active_offset);
-        if (line) line->ns += now - profile_line_start_ns;
-        profile_has_active_line = false;
-    }
-}
-
-static void profile_lines_reset(void) {
-    if (profile_capacity) memset(profile_lines, 0, profile_capacity * sizeof(ProfileLine));
-    profile_count = 0;
-    profile_has_active_line = false;
-    profile_line_start_ns = mmtime_now_ns();
-}
-
-MmResult profile_line(const char *p) {
-    if (!mmb_profiling) return kOk;
-
-    const int64_t now = mmtime_now_ns();
-    profile_finish_line(now);
-
-    const uintptr_t base = (uintptr_t) ProgMemory;
-    const uintptr_t address = (uintptr_t) p;
-    if (address < base || address - base >= PROG_FLASH_SIZE) return kOk;
-
-    const size_t offset = address - base;
-    ProfileLine *line = profile_find(offset);
-    if (!line) line = profile_add(offset);
-    if (!line) {
-        mmb_profiling = false;
-        return kOutOfMemory;
-    }
-
-    line->count++;
-    profile_active_offset = offset;
-    profile_line_start_ns = now;
-    profile_has_active_line = true;
-    return kOk;
-}
-
-bool profile_line_stats(const char *p, uint32_t *count, int64_t *ns) {
-    if (!profile_capacity || !count || !ns) return false;
-
-    const uintptr_t base = (uintptr_t) ProgMemory;
-    const uintptr_t address = (uintptr_t) p;
-    if (address < base || address - base >= PROG_FLASH_SIZE) return false;
-
-    const size_t offset = address - base;
-    ProfileLine *line = profile_find(offset);
-    *count = line ? line->count : 0;
-    *ns = line ? line->ns : 0;
-    return true;
-}
-
 ///////////////////////////////////////////////////////////////////////////////////////////////
 // Global information used by operators and functions
 //
@@ -323,7 +202,7 @@ void ExecuteProgram(const char *p) {
         // LOG_DEBUG("Executing line %d: %s", CountLines(p), FMT_CSTRING(p));
         if(*p == T_NEWLINE) {
             CurrentLinePtr = p;                                     // and pointer to the line for error reporting
-            if (mmb_profiling) ON_FAILURE_ERROR(profile_line(p));
+            if (mmb_profiling) profile_line(p);
 #if !defined(MX170)
             TraceBuff[TraceBuffIndex] = p;                          // used by TRACE LIST
             if(++TraceBuffIndex >= TRACE_BUFF_SIZE) TraceBuffIndex = 0;
@@ -431,7 +310,6 @@ void ExecuteProgram(const char *p) {
         }
     }
 
-    if (mmb_profiling && LocalIndex == 0) profile_finish_line(mmtime_now_ns());
     memcpy(ErrNext, SaveErrNext, sizeof(jmp_buf));                  // restore jump buffer
 
     RETURN_VOID();
@@ -794,6 +672,7 @@ void DefinedSubFun(int isfun, const char *cmd, int index, MMFLOAT *fa, MMINTEGER
 
     if(gosubindex >= MAXGOSUB) error("Too many nested SUB/FUN");
     errorstack[gosubindex] = caller_state.line_ptr;
+    // fixed in PicoMite b0f448e
     substack[gosubindex] = SubLinePtr;
     gosubstack[gosubindex++] = isfun ? NULL : nextstmt;             // NULL signifies that this is returned to by ending ExecuteProgram()
     if (mmb_profiling) profile_sub_enter(index, gosubindex);
@@ -3360,14 +3239,20 @@ MmResult get_current_function_name(char *buf, size_t buf_sz) {
  OPTION PROFILING, as on the PicoMite, and the per-line counts LIST PROFILE shows, as on the Colour Maximite 2
 *********************************************************************************************************************************************/
 
+bool mmb_profiling = false;
+
 typedef struct {
     uint32_t *cmd_count;        // [commandtbl_size]
     uint32_t *sub_calls;        // [MAXSUBFUN]
     int64_t *sub_incl_ns;       // [MAXSUBFUN] inclusive, callees counted
     int64_t *sub_excl_ns;       // [MAXSUBFUN] exclusive, self only
+    uint32_t *line_count;       // [PROG_FLASH_SIZE] by offset of the line's T_NEWLINE
+    int64_t *line_ns;           // [PROG_FLASH_SIZE]
     uint64_t statements;
     uint32_t user_subs;
     int64_t start_ns;
+    int64_t line_start_ns;
+    int line_offset;            // -1 before the first line
     struct { int index; int level; int64_t start_ns; int64_t child_ns; } stack[MAXGOSUB];
     int depth;
 } Profile;
@@ -3380,32 +3265,48 @@ static bool profile_alloc(void) {
         profile.sub_calls = calloc(MAXSUBFUN, sizeof(uint32_t));
         profile.sub_incl_ns = calloc(MAXSUBFUN, sizeof(int64_t));
         profile.sub_excl_ns = calloc(MAXSUBFUN, sizeof(int64_t));
+        profile.line_count = calloc(PROG_FLASH_SIZE, sizeof(uint32_t));
+        profile.line_ns = calloc(PROG_FLASH_SIZE, sizeof(int64_t));
     }
-    return profile.cmd_count && profile.sub_calls && profile.sub_incl_ns && profile.sub_excl_ns;
+    return profile.cmd_count && profile.sub_calls && profile.sub_incl_ns && profile.sub_excl_ns
+            && profile.line_count && profile.line_ns;
 }
 
 void profile_reset(void) {
     if (!profile_alloc()) return;
-    profile_lines_reset();
     memset(profile.cmd_count, 0, commandtbl_size * sizeof(uint32_t));
     memset(profile.sub_calls, 0, MAXSUBFUN * sizeof(uint32_t));
     memset(profile.sub_incl_ns, 0, MAXSUBFUN * sizeof(int64_t));
     memset(profile.sub_excl_ns, 0, MAXSUBFUN * sizeof(int64_t));
+    memset(profile.line_count, 0, PROG_FLASH_SIZE * sizeof(uint32_t));
+    memset(profile.line_ns, 0, PROG_FLASH_SIZE * sizeof(int64_t));
     profile.statements = 0;
     profile.user_subs = 0;
     profile.start_ns = mmtime_now_ns();
+    profile.line_offset = -1;
     profile.depth = 0;
 }
 
 MmResult profile_enable(bool on) {
     if (on) {
-        if ((!profile_capacity && !profile_grow()) || !profile_alloc()) return kOutOfMemory;
+        if (!profile_alloc()) return kOutOfMemory;
         profile_reset();
-    } else if (mmb_profiling) {
-        profile_finish_line(mmtime_now_ns());
     }
     mmb_profiling = on;
     return kOk;
+}
+
+/** At the start of each program line: the time since the last one goes to that line. */
+void profile_line(const char *p) {
+    if (p < ProgMemory || p >= ProgMemory + PROG_FLASH_SIZE) {
+        profile.line_offset = -1;                                   // a line at the prompt
+        return;
+    }
+    const int64_t now = mmtime_now_ns();
+    if (profile.line_offset >= 0) profile.line_ns[profile.line_offset] += now - profile.line_start_ns;
+    profile.line_offset = p - ProgMemory;
+    profile.line_count[profile.line_offset]++;
+    profile.line_start_ns = now;
 }
 
 void profile_command(CommandToken cmd) {
@@ -3513,4 +3414,11 @@ void profile_report(void) {
     free(excl);
     free(calls);
     (void) display_flush();
+}
+
+bool profile_line_stats(const char *p, uint32_t *count, int64_t *ns) {
+    if (!profile.line_count || p < ProgMemory || p >= ProgMemory + PROG_FLASH_SIZE) return false;
+    *count = profile.line_count[p - ProgMemory];
+    *ns = profile.line_ns[p - ProgMemory];
+    return true;
 }

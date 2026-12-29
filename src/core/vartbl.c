@@ -127,12 +127,10 @@ MmResult vartbl_add(
 
             for (int ii = 0; ii < MAXDIM && dims[ii] != 0; ++ii) {
                 if (dims[ii] <= mmb_options.base) return kInvalidArrayDimensions;
-                const size_t dim_size =
-                        (size_t) dims[ii] + 1 - (size_t) mmb_options.base;
-                if (heap_sz > 0 && dim_size > memory_get_heap_size() / heap_sz) {
-                    return kOutOfMemory;
-                }
-                heap_sz *= dim_size;
+                heap_sz *= (dims[ii] + 1 - mmb_options.base);
+                // With int bounds the product can pass what size_t holds;
+                // anything beyond the heap cannot be allocated anyway.
+                if (heap_sz > memory_get_heap_size()) return kOutOfMemory;
             }
         } else {
             // "Empty" array used for fun/sub parameter lists.

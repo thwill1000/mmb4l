@@ -785,6 +785,22 @@ int parse_number_array(char *tp, MMFLOAT **a1float, MMINTEGER **a1int, int argno
     return card;
 }
 
+const char *parse_keyword_from_function(const char *p, char *buf) {
+    skipspace(p);
+    if ((unsigned char) *p < C_BASETOKEN) return p;
+    const FunctionToken tok = tokentbl_peek(p);
+    const char *name = tokenname(tok);
+    const size_t len = strlen(name);
+    if (len < 2 || name[len - 1] != '(') return p;
+    const char *rest = p + tokensize(tok);
+    if (len + strlen(rest) + 1 >= STRINGSIZE) return p;
+    memcpy(buf, name, len - 1);
+    buf[len - 1] = ' ';
+    buf[len] = '(';
+    strcpy(buf + len + 1, rest);
+    return buf;
+}
+
 /** OPTION ESCAPE: string constants take escape sequences; cleared by ClearRuntime(). */
 bool mmb_option_escape = false;
 

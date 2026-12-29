@@ -58,7 +58,6 @@ void fun_left() { }
 void fun_len() { }
 void fun_lgetbyte() { }
 void fun_lgetstr() { }
-void fun_linput() { }
 void fun_linstr() { }
 void fun_llen() { }
 void fun_loc() { }

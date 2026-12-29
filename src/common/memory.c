@@ -346,6 +346,7 @@ static void *getheap(int size) {
     return NULL;                                                    // keep the compiler happy
 }
 
+// fixed in PicoMite c655589
 // Get memory from the bottom of the heap up, as GetSystemMemory() on the PicoMite does
 // for temporary memory: variables and arrays come from the top down, so the search
 // for a temporary buffer does not have to pass them. The bottom page stays unused,

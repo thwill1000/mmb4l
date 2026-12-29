@@ -456,6 +456,7 @@ add_executable(test_cmdline
     src/common/path.c
     src/common/gtest/cmdline_test.cxx
     src/common/gtest/stubs/serial_stubs.c
+    src/core/tokentbl.c
     src/core/vartbl.c
 )
 

@@ -1116,8 +1116,8 @@ MmResult audio_play_tone(float f_left, float f_right, int64_t duration, const ch
             int x = (int)((float)(play_duration) / hw) + 1;
             play_duration = (uint64_t)((float)x * hw);
         }
-        audio_phase_m[0][LEFT_CHANNEL] = f_left / (float)AUDIO_SAMPLE_RATE * 4096.0f;
-        audio_phase_m[0][RIGHT_CHANNEL] = f_right / (float)AUDIO_SAMPLE_RATE * 4096.0f;
+        audio_phase_m[LEFT_CHANNEL][0] = f_left / (float)AUDIO_SAMPLE_RATE * 4096.0f;
+        audio_phase_m[RIGHT_CHANNEL][0] = f_right / (float)AUDIO_SAMPLE_RATE * 4096.0f;
 
         audio_tone_duration = play_duration;
 

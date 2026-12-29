@@ -541,7 +541,7 @@ TEST_F(VartblTest, Add_GivenInvalidDimensions) {
 }
 
 TEST_F(VartblTest, Add_GivenArrayLargerThanHeap) {
-    DIMTYPE dims[MAXDIM] = { DIMTYPE_MAX, 0, 0, 0, 0, 0, 0, 0 };
+    DIMTYPE dims[MAXDIM] = { DIMTYPE_MAX, DIMTYPE_MAX, 0, 0, 0, 0, 0, 0 };
     int var_idx;
     MmResult result = vartbl_add("global_0", T_INT, GLOBAL_VAR, dims, 0, &var_idx);
 

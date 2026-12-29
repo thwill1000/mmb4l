@@ -54,7 +54,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // these 3 represent most of the RAM used
 #define PROG_FLASH_SIZE     (1024 * 1024)           // 1 MB program (in bytes)
-#define MEMORY_MAX_HEAP_SIZE     (128 * 1024 * 1024) // 128 MB heap (in bytes)
+#define MEMORY_MAX_HEAP_SIZE     (2047 * 1024 * 1024) // 2047 MB heap (in bytes)
 #define MEMORY_DEFAULT_HEAP_SIZE (128 * 1024 * 1024) // 128 MB heap (in bytes)
 #define MAXVARS             2048                    // 8 + MAXVARLEN + MAXDIM * 2  (ie, 56 bytes) - these do not incl array members
 #define VARS_HASHMAP_SIZE   2731                    // Size of the variables hash table

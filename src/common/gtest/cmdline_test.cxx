@@ -13,6 +13,9 @@ extern "C" {
 #include "../memory.h"
 #include "../parse.h"
 #include "../options.h"
+#include "../../core/gtest/command_stubs.h"
+#include "../../core/gtest/function_stubs.h"
+#include "../../core/gtest/operation_stubs.h"
 
 // Defined in "main.c"
 Features mmb_features;
@@ -39,9 +42,6 @@ void *findvar(const char *p, int action)  { return NULL; }
 const char *skipexpression(const char *p) { return NULL; }
 MMINTEGER getinteger(char *p) { return 0; }
 MMINTEGER getint(char *p, MMINTEGER min, MMINTEGER max) { return 0; }
-
-// Defined in "core/tokentbl.c"
-char tokenAS = 0x0;
 
 }
 
