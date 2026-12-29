@@ -67,6 +67,21 @@ void fun_math() { }
 void fun_max() { }
 void fun_mid() { }
 void fun_min() { }
+#if defined(DO_NOT_STUB_FUN_MMINFOPROPS)
+void fun_mmfontheight();
+void fun_mmfontwidth();
+void fun_mmheight();
+void fun_mmhpos();
+void fun_mmvpos();
+void fun_mmwidth();
+#else
+void fun_mmfontheight() { }
+void fun_mmfontwidth() { }
+void fun_mmheight() { }
+void fun_mmhpos() { }
+void fun_mmvpos() { }
+void fun_mmwidth() { }
+#endif
 #if !defined(DO_NOT_STUB_FUN_MMCMDLINE)
 void fun_mmcmdline() { }
 #endif

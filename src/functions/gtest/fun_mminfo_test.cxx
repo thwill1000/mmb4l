@@ -18,6 +18,7 @@ extern "C" {
 #include "../../core/vartbl.h"
 #include "../../core/gtest/command_stubs.h"
 #define DO_NOT_STUB_FUN_MMINFO
+#define DO_NOT_STUB_FUN_MMINFOPROPS
 #define DO_NOT_STUB_FUN_HRES
 #define DO_NOT_STUB_FUN_VRES
 #include "../../core/gtest/function_stubs.h"
