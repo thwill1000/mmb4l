@@ -389,6 +389,8 @@ int android_main(int argc, char* argv[]) {
 
 static void handle_exit(void) {
     LOG_INFO("goodbye!");
+    // The keyboard thread ends before the libraries are unloaded.
+    keybuf_term();
     ON_FAILURE_LOG(console_term());
 }
 

@@ -92,13 +92,21 @@ static int keybuf_thread_fn(void *data) {
         if (!is_tty) {
             // For piped input, wait until there is space in the buffer
             // rather than discarding characters on overflow.
+            bool stop = false;
             for (;;) {
                 SDL_LockMutex(keybuf_mutex);
                 bool full = (rx_buf_size(&keybuf_buf) >= KEYBUF_SIZE - 1);
                 SDL_UnlockMutex(keybuf_mutex);
                 if (!full) break;
+                // A program that ends without reading its input must not
+                // keep keybuf_term() waiting here.
+                if (SDL_AtomicGet(&keybuf_state) == KEYBUF_STOP_REQUESTED) {
+                    stop = true;
+                    break;
+                }
                 SDL_Delay(1);
             }
+            if (stop) break;
         }
 
         keybuf_put((char) ch);
@@ -134,11 +142,15 @@ MmResult keybuf_init(void) {
 }
 
 void keybuf_term(void) {
-    // Signal the thread to stop. We don't wait for it to exit - the OS will
-    // clean up when the process exits. The thread may be blocked in
-    // keybuf_read_char() but that's acceptable since we're exiting anyway.
+    // Signal the thread to stop and wait for it: keybuf_read_char() polls
+    // every 10 ms, so it ends at once. Left running, it calls SDL while
+    // exit() unloads it, and dies with SIGSEGV.
     SDL_AtomicSet(&keybuf_state, KEYBUF_STOP_REQUESTED);
     LOG_DEBUG("keybuf thread STOP_REQUESTED");
+    if (keybuf_thread) {
+        SDL_WaitThread(keybuf_thread, NULL);
+        keybuf_thread = NULL;
+    }
 }
 
 void keybuf_clear(void) {
