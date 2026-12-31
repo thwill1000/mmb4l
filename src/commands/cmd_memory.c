@@ -283,7 +283,8 @@ static void memory_report(const char *unused) {
 
     const int ram_used = (UsedHeap() + 512) / 1024;
     const size_t heap_size = memory_get_heap_size();
-    const int percent_used = ((UsedHeap() + 512) * 100) / heap_size;
+    // In size_t: in an unsigned int the product wraps once 43 MB are used.
+    const int percent_used = (((size_t) UsedHeap() + 512) * 100) / heap_size;
     const int pages_used = UsedHeap() / PAGESIZE;
     sprintf(
             inpbuf,
