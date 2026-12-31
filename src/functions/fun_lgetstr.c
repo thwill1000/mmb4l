@@ -73,8 +73,10 @@ void fun_lgetstr(void) {
     s += (start - 1);
     p = sret + 1;
     *sret = nbr;
+    // fixed in PicoMite 3654b6e
+    // No terminating zero: the string is length-prefixed, and after 255
+    // characters it would land one byte past the 256-byte temporary string.
     while (nbr--) *p++ = *s++;
-    *p = 0;
     targ = T_STR;
 }
 

@@ -149,6 +149,14 @@ Sub test_lgetstr()
 
   assert_string_equals("Hello", LGetStr$(array%(), 1, 5))
   assert_string_equals(" World", LGetStr$(array%(), 6, 6))
+
+  LongString Clear array%()
+  LongString Append array%(), String$(255, "A")
+  Local q%(100)
+  q%(BASE% + 0) = -1
+
+  assert_string_equals(String$(255, "A"), LGetStr$(array%(), 1, 255))
+  assert_int_equals(-1, q%(BASE% + 0))
 End Sub
 
 Sub test_linstr()
