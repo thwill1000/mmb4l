@@ -47,6 +47,8 @@ add_test("test_correl")
 add_test("test_interpolate")
 add_test("test_insert")
 add_test("test_slice")
+add_test("test_power")
+add_test("test_window")
 add_test("test_median")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
@@ -130,6 +132,16 @@ Sub test_add()
 
   Math Set 6, expected!()
   assert_float_equals(expected!(), actual!(), delta!())
+
+  Local values!(array.new%(3))
+  Local integers%(array.new%(3))
+  values!(BASE%) = 1.3
+  values!(BASE% + 1) = 2.3
+  values!(BASE% + 2) = 3.3
+  Math Add values!(), 0.3, integers%()
+  assert_int_equals(2, integers%(BASE%))
+  assert_int_equals(3, integers%(BASE% + 1))
+  assert_int_equals(4, integers%(BASE% + 2))
 End Sub
 
 Sub test_sum()
@@ -287,6 +299,49 @@ Sub test_slice()
   On Error Skip 1
   Math Slice floats!(), BASE%, BASE%, integers%()
   assert_raw_error("One index must be omitted")
+End Sub
+
+Sub test_power()
+  Local a!(array.new%(3))
+  Local b%(array.new%(3))
+  a!(BASE%) = 1.3
+  a!(BASE% + 1) = 2.3
+  a!(BASE% + 2) = 3.3
+
+  Math Power a!(), 2.3, b%()
+  assert_int_equals(2, b%(BASE%))
+  assert_int_equals(7, b%(BASE% + 1))
+  assert_int_equals(16, b%(BASE% + 2))
+End Sub
+
+Sub test_window()
+  Local a!(array.new%(3))
+  Local b%(array.new%(3))
+  a!(BASE%) = 5
+  a!(BASE% + 1) = 5
+  a!(BASE% + 2) = 5
+
+  Math Window a!(), 10, 20, b%()
+  assert_int_equals(10, b%(BASE%))
+  assert_int_equals(10, b%(BASE% + 1))
+  assert_int_equals(10, b%(BASE% + 2))
+
+  Local c!(array.new%(3))
+  c!(BASE%) = 1.25
+  c!(BASE% + 1) = 2.25
+  c!(BASE% + 2) = 3.25
+  Local in_min%, in_max%
+  Math Window c!(), 0, 10, b%(), in_min%, in_max%
+  assert_int_equals(1, in_min%)
+  assert_int_equals(3, in_max%)
+  assert_int_equals(0, b%(BASE%))
+  assert_int_equals(5, b%(BASE% + 1))
+  assert_int_equals(10, b%(BASE% + 2))
+
+  Const k% = 0
+  On Error Skip 1
+  Math Window c!(), 0, 10, b%(), k%, in_max%
+  assert_raw_error("Cannot change a constant")
 End Sub
 
 Sub test_median()

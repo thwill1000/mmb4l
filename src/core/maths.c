@@ -1990,7 +1990,9 @@ void cmd_math(void){
 				} else if(a2float!=NULL && a1float==NULL){
 					for(i=0; i< card1;i++)(*a2float++) = ((t & T_INT) ? (MMFLOAT)i64 : f) + ((MMFLOAT)*a1int++);
 				} else if(a2float==NULL && a1float!=NULL){
-					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(((t & T_INT) ? i64 : FloatToInt64(f)) + (*a1float++));
+					// fixed in PicoMite 9749c83
+					// The scale is added as it is and the sum rounded once.
+					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(((t & T_INT) ? (MMFLOAT)i64 : f) + (*a1float++));
 				} else {
 					for(i=0; i< card1;i++)(*a2int++) = ((t & T_INT) ? i64 : FloatToInt64(f)) + (*a1int++);
 				}
@@ -2026,9 +2028,12 @@ void cmd_math(void){
 				} else if(a2float!=NULL && a1float==NULL){
 					for(i=0; i< card1;i++)(*a2float++) = pow((MMFLOAT)*a1int++,((t & T_INT) ? (MMFLOAT)i64 : f));
 				} else if(a2float==NULL && a1float!=NULL){
-					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(pow(*a1float++,((t & T_INT) ? i64 : FloatToInt64(f))));
+					// fixed in PicoMite 9749c83
+					// The exponent is used as it is and the power rounded once.
+					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(pow(*a1float++,((t & T_INT) ? (MMFLOAT)i64 : f)));
 				} else {
-					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(pow(*a1int++,(t & T_INT) ? i64 : FloatToInt64(f)));
+					// fixed in PicoMite 9749c83
+					for(i=0; i< card1;i++)(*a2int++) = FloatToInt64(pow((MMFLOAT)*a1int++,(t & T_INT) ? (MMFLOAT)i64 : f));
 				}
 			} else {
 				if(a2float!=NULL && a1float!=NULL){
@@ -2066,24 +2071,36 @@ void cmd_math(void){
 				}
 			}
 			if(argc==11){
+				// fixed in PicoMite 9749c83
+				// A constant is refused; a constant integer failed the T_INT test
+				// and had a float written into it.
+				// fixed in PicoMite d4deef9
+				// Into an integer the value is rounded, as an assignment rounds it.
 				void *ptr1 = findvar(argv[8], V_FIND);
+				if(vartbl[VarIndex].type & T_CONST) ERROR_CANNOT_CHANGE_A_CONSTANT;
 				if(!(vartbl[VarIndex].type & (T_NBR | T_INT))) error_throw_legacy("Invalid variable");
-				if(vartbl[VarIndex].type==T_INT)*(long long int *)ptr1=(long long int)inmin;
+				if(vartbl[VarIndex].type & T_INT)*(long long int *)ptr1=FloatToInt64(inmin);
 				else *(MMFLOAT *)ptr1=inmin;
 				void *ptr2 = findvar(argv[10], V_FIND);
+				if(vartbl[VarIndex].type & T_CONST) ERROR_CANNOT_CHANGE_A_CONSTANT;
 				if(!(vartbl[VarIndex].type & (T_NBR | T_INT))) error_throw_legacy("Invalid variable");
-				if(vartbl[VarIndex].type==T_INT)*(long long int *)ptr2=(long long int)inmax;
+				if(vartbl[VarIndex].type & T_INT)*(long long int *)ptr2=FloatToInt64(inmax);
 				else *(MMFLOAT *)ptr2=inmax;
 			}
+			// fixed in PicoMite 9749c83
+			// A constant input (inmax == inmin) maps to outmin rather than 0/0,
+			// and an integer output is rounded, not cut.
+#define WINDOW_MAP(v) (inmax == inmin ? outmin : ((v) - inmin) / (inmax - inmin) * (outmax - outmin) + outmin)
 			if(a2float!=NULL && a1float!=NULL){ //in and out are floats
-				for(i=0; i< card1;i++)a2float[i] = ((a1float[i]-inmin)/(inmax-inmin))*(outmax-outmin)+outmin;
+				for(i=0; i< card1;i++)a2float[i] = WINDOW_MAP(a1float[i]);
 			} else if(a2float==NULL && a1float!=NULL){ //in is a float and out is an integer
-				for(i=0; i< card1;i++)a2int[i] =(long long int)(((a1float[i]-inmin)/(inmax-inmin))*(outmax-outmin)+outmin);
+				for(i=0; i< card1;i++)a2int[i] = FloatToInt64(WINDOW_MAP(a1float[i]));
 			} else if(a2float!=NULL && a1float==NULL){ //in is an integer and out is a float
-				for(i=0; i< card1;i++)a2float[i] =((((MMFLOAT)a1int[i]-inmin)/(inmax-inmin))*(outmax-outmin)+outmin);
+				for(i=0; i< card1;i++)a2float[i] = WINDOW_MAP((MMFLOAT)a1int[i]);
 			} else {  // in and out are integers
-				for(i=0; i< card1;i++)a2int[i] =(long long int)((((MMFLOAT)a1int[i]-inmin)/(inmax-inmin))*(outmax-outmin)+outmin);
+				for(i=0; i< card1;i++)a2int[i] = FloatToInt64(WINDOW_MAP((MMFLOAT)a1int[i]));
 			}
+#undef WINDOW_MAP
 			return;
 		}
 
