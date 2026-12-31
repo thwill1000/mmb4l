@@ -1319,11 +1319,10 @@ void cmd_math(void){
 		if(tp) {
 			int i, j, start, increment, dim[MAXDIM], pos[MAXDIM],off[MAXDIM], dimcount=0, target=-1, toarray=0;
 			int64_t *a1int=NULL,*a2int=NULL;
-			MMFLOAT *afloat=NULL;
+			MMFLOAT *a1float=NULL,*a2float=NULL;
 			getargs(&tp, 13, DELIM_COMMA);
 			if(argc<7)error_throw_legacy("Argument count");
-			parsenumberarray(argv[0],&afloat,&a1int,1,0,dims, false);
-			if(!a1int)a1int=(int64_t *)afloat;
+			parsenumberarray(argv[0],&a1float,&a1int,1,0,dims, false);
 			if(dims[1]<=0)error_throw_legacy("Argument 1 must be a 2D or more numerical array");
 			for(i=0;i<MAXDIM;i++){
 				if(dims[i]-mmb_options.base>0){
@@ -1340,8 +1339,10 @@ void cmd_math(void){
 					pos[i]=1;
 				}
 			}
-			toarray=parsenumberarray(argv[i*2 +2],&afloat,&a2int,i+1,1,dims, true)-1;
-			if(!a2int)a2int=(int64_t *)afloat;
+			// fixed in PicoMite ce4a6d6
+			// The omitted index is the dimension sliced: without one, target stays -1.
+			if(target==-1)error_throw_legacy("One index must be omitted");
+			toarray=parsenumberarray(argv[i*2 +2],&a2float,&a2int,i+1,1,dims, true)-1;
 			if(dim[target]!=toarray)error_throw_legacy("Size mismatch between slice and target array");
 			i=dimcount-1;
 
@@ -1364,7 +1365,15 @@ void cmd_math(void){
 			start--;
 			increment=off[target];
 			start-=increment;
-			for(i=0;i<=dim[target];i++)*a2int++ = a1int[start+i*increment];
+			// fixed in PicoMite 9749c83
+			// The two arrays may differ in type: convert, as LET does.
+			for(i=0;i<=dim[target];i++){
+				const int k=start+i*increment;
+				if(a1float!=NULL && a2float!=NULL) a2float[i]=a1float[k];
+				else if(a1float!=NULL) a2int[i]=FloatToInt64(a1float[k]);
+				else if(a2float!=NULL) a2float[i]=(MMFLOAT)a1int[k];
+				else a2int[i]=a1int[k];
+			}
 			return;
 		}
 		tp = checkstring(cmdline,  "SENSORFUSION");
@@ -2138,11 +2147,10 @@ void cmd_math(void){
 		if(tp) {
 			int i, j, start, increment, dim[MAXDIM], pos[MAXDIM],off[MAXDIM], dimcount=0, target=-1;
 			int64_t *a1int=NULL,*a2int=NULL;
-			MMFLOAT *afloat=NULL;
+			MMFLOAT *a1float=NULL,*a2float=NULL;
 			getargs(&tp, 13, DELIM_COMMA);
 			if(argc<7)error_throw_legacy("Argument count");
-			parsenumberarray(argv[0],&afloat,&a1int,1,0,dims, false);
-			if(!a1int)a1int=(int64_t *)afloat;
+			parsenumberarray(argv[0],&a1float,&a1int,1,0,dims, false);
 			if(dims[1]<=0)error_throw_legacy("Argument 1 must be a 2D or more numerical array");
 			for(i=0;i<MAXDIM;i++){
 				if(dims[i]-mmb_options.base>0){
@@ -2159,9 +2167,10 @@ void cmd_math(void){
 					pos[i]=1;
 				}
 			}
-			parsenumberarray(argv[i*2 +2],&afloat,&a2int,i+1,1,dims,true);
-			if(!a2int)a2int=(int64_t *)afloat;
-			if(target==-1)return;
+			parsenumberarray(argv[i*2 +2],&a2float,&a2int,i+1,1,dims,true);
+			// fixed in PicoMite 9749c83
+			// The omitted index is the dimension inserted into: without one, nothing was done.
+			if(target==-1)error_throw_legacy("One index must be omitted");
 			if(dim[target]+mmb_options.base!=dims[0])error_throw_legacy("Size mismatch between insert and target array");
 			i=dimcount-1;
 
@@ -2184,7 +2193,15 @@ void cmd_math(void){
 			start--;
 			increment=off[target];
 			start-=increment;
-			for(i=0;i<=dim[target];i++) a1int[start+i*increment]=*a2int++;
+			// fixed in PicoMite 9749c83
+			// The two arrays may differ in type: convert, as LET does.
+			for(i=0;i<=dim[target];i++){
+				const int k=start+i*increment;
+				if(a1float!=NULL && a2float!=NULL) a1float[k]=a2float[i];
+				else if(a1float!=NULL) a1float[k]=(MMFLOAT)a2int[i];
+				else if(a2float!=NULL) a1int[k]=FloatToInt64(a2float[i]);
+				else a1int[k]=a2int[i];
+			}
 			return;
 		}
 		tp = checkstring(cmdline,  "FFT");

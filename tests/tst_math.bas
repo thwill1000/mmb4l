@@ -248,6 +248,19 @@ Sub test_insert()
     assert_float_equals(sin_amp2!(i%), a!(BASE%, i%), 1e-10)
     assert_float_equals(0.0, a!(BASE% + 1, i%), 1e-10)
   Next
+
+  Local floats!(array.new%(2), array.new%(2))
+  Local integers%(array.new%(2))
+  integers%(BASE%) = 1
+  integers%(BASE% + 1) = 11
+
+  Math Insert floats!(), BASE%, , integers%()
+  assert_float_equals(1, floats!(BASE%, BASE%), 1e-10)
+  assert_float_equals(11, floats!(BASE%, BASE% + 1), 1e-10)
+
+  On Error Skip 1
+  Math Insert floats!(), BASE%, BASE%, integers%()
+  assert_raw_error("One index must be omitted")
 End Sub
 
 Sub test_slice()
@@ -261,6 +274,19 @@ Sub test_slice()
     expected!(i%) = a!(BASE%, i%)
   Next
   assert_float_equals(expected!(), actual!(), delta!())
+
+  Local floats!(array.new%(2), array.new%(2))
+  Local integers%(array.new%(2))
+  floats!(BASE%, BASE%) = 1.25
+  floats!(BASE%, BASE% + 1) = 11.25
+
+  Math Slice floats!(), BASE%, , integers%()
+  assert_int_equals(1, integers%(BASE%))
+  assert_int_equals(11, integers%(BASE% + 1))
+
+  On Error Skip 1
+  Math Slice floats!(), BASE%, BASE%, integers%()
+  assert_raw_error("One index must be omitted")
 End Sub
 
 Sub test_median()
