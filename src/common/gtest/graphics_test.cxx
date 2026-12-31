@@ -86,6 +86,17 @@ TEST_F(GraphicsTest, SpriteCreate_WithIdZero_Fails) {
     EXPECT_EQ(kGraphicsInvalidSpriteIdZero, graphics_sprite_create(0, 100, 100));
 }
 
+TEST_F(GraphicsTest, WindowCreate_GivenExistingSurface_ReturnsAlreadyExistsAndPreservesSurface) {
+    EXPECT_EQ(kOk, graphics_surface_destroy_all());
+    EXPECT_EQ(kOk, graphics_buffer_create(0, 8, 8));
+    uint32_t *pixels = graphics_surfaces[0].pixels;
+
+    EXPECT_EQ(kGraphicsSurfaceAlreadyExists,
+              graphics_window_create(0, 320, 240, -1, -1, 1, NULL, NULL, false));
+    EXPECT_EQ(kGraphicsBuffer, graphics_surfaces[0].type);
+    EXPECT_EQ(pixels, graphics_surfaces[0].pixels);
+}
+
 TEST_F(GraphicsTest, Console_GivenSimulatingGamemite_IsBoth) {
     OPTIONS_SET_SIMULATE(kSimulateGamemite);
 

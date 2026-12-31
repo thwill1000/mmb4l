@@ -572,6 +572,8 @@ MmResult graphics_sprite_create(MmSurfaceId id, int width, int height) {
 MmResult graphics_window_create(MmSurfaceId id, int width, int height, int x, int y, int scale,
                                 const char *title, const char *interrupt_addr, bool show) {
     MmResult result = graphics_surface_create(id, kGraphicsWindow, width, height);
+    // The surface is someone else's: the clean-up at the end would destroy it.
+    if (result == kGraphicsSurfaceAlreadyExists) return result;
     MmSurface *s = &graphics_surfaces[id];
 
     // Reduce scale to fit display.
