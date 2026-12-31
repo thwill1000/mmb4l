@@ -83,7 +83,8 @@ static Features features_gamemite = {
     .vres = 240,
     .foreground = RGB_WHITE,
     .background = RGB_BLACK,
-    .console = kScreen
+    // A Game*Mite prints to its USB console as well as to its screen.
+    .console = kBoth
 };
 
 static Features features_mmb4l = {

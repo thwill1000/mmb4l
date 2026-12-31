@@ -86,6 +86,13 @@ TEST_F(GraphicsTest, SpriteCreate_WithIdZero_Fails) {
     EXPECT_EQ(kGraphicsInvalidSpriteIdZero, graphics_sprite_create(0, 100, 100));
 }
 
+TEST_F(GraphicsTest, Console_GivenSimulatingGamemite_IsBoth) {
+    OPTIONS_SET_SIMULATE(kSimulateGamemite);
+
+    EXPECT_EQ(kBoth, mmb_features.console);
+    EXPECT_EQ(kBoth, mmb_options.console);
+}
+
 TEST_F(GraphicsTest, GetDefaultWindowTitle_GivenNoCurrentFile) {
     char title[STRINGSIZE];
     CurrentFile[0] = '\0';
