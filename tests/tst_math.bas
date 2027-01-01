@@ -53,6 +53,7 @@ add_test("test_fft_arguments")
 add_test("test_randomize")
 add_test("test_crc_end_masks")
 add_test("test_median")
+add_test("test_math_output_string_length")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
 
@@ -404,4 +405,20 @@ Sub test_median()
   ' The mean value will be 1 / NUM_SAMPLES%.
   ' The median value will be 0 (most samples are 0).
   assert_float_equals(0.0, Math(Median a!()), 1e-10)
+End Sub
+
+Sub test_math_output_string_length()
+  Dim aes_out$(2) Length 4
+  Local aes_key$ = String$(16, "K")
+  Local aes_input$ = String$(16, "I")
+
+  On Error Skip 1
+  MATH AES128 ENCRYPT ECB aes_key$, aes_input$, aes_out$(BASE%)
+  assert_raw_error("Too many elements for string output")
+
+  Dim base64_out$(2) Length 4
+  Local base64_input$ = "abcdefghijklmnop"
+  On Error Skip 1
+  Local base64_size% = Math(Base64 Encode base64_input$, base64_out$(BASE%))
+  assert_raw_error("Output exceeds string size")
 End Sub

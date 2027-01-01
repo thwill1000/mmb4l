@@ -1146,6 +1146,10 @@ static void math_aes128(const char *tp) {
 	uint8_t *inx = (uint8_t *)GetTempMemory(card + 16);
 	length = 0;
 	const int card3 = parseany(argv[4], &outflt, &outint, &outstr, &length, false);
+	// fixed in PicoMite 51a1a57
+	// A string's room is its LENGTH: an element of a string array declared
+	// with a short one is followed at once by the next element.
+	const int outmax = outstr ? vartbl[VarIndex].size : MAXSTRLEN;
 	if(card3 != card + ivadd && outstr == NULL) error_throw_legacy("Array size mismatch");
 	if(ivadd == 16) {
 		if(argc == 7) aes_get16(argv[6], iv, "Initialisation vector must be 16 elements long");
@@ -1196,7 +1200,7 @@ static void math_aes128(const char *tp) {
 			if(outint) outint[front + i] = result[i]; else outflt[front + i] = result[i];
 		}
 	} else if(outstr) {
-		if(size + front >= 256) error_throw_legacy("Too many elements for string output");
+		if(size + front > outmax) error_throw_legacy("Too many elements for string output");
 		memcpy(&outstr[1], iv, front);
 		memcpy(&outstr[1 + front], result, size);
 		outstr[0] = size + front;
@@ -2355,6 +2359,9 @@ void fun_math(void){
 			const int card = parseany(argv[0], &infloat, &inint, &instr, &length, false);
 			length = 0;
 			const int card2 = parseany(argv[2], &outfloat, &outint, &outstr, &length, false);
+			// fixed in PicoMite 51a1a57
+			// A string's room is its LENGTH, not 255.
+			const unsigned outmax = outstr ? vartbl[VarIndex].size : MAXSTRLEN;
 			unsigned char *in = GetTempMemory(card + 1);
 			for(int i = 0; i < card; i++) {
 				if(inint) {
@@ -2369,7 +2376,7 @@ void fun_math(void){
 			}
 			const unsigned need = encode ? b64e_size(card) : b64d_size(card);
 			if(!outstr && card2 < (int) need) error_throw_legacy("Output array too small");
-			if(outstr && need > 255) error_throw_legacy("Output exceeds string size");
+			if(outstr && need > outmax) error_throw_legacy("Output exceeds string size");
 			unsigned char *out = GetTempMemory(b64e_size(card + 1) + 4);
 			const int size = encode ? b64_encode(in, card, out) : b64_decode(in, card, out);
 			for(int i = 0; i < size; i++) {
