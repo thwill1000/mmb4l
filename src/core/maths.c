@@ -668,8 +668,11 @@ uint8_t crc8(uint8_t *array, uint16_t length, const uint8_t polynome,
       }
     }
   }
-  crc ^= endmask;
+  // fixed in PicoMite 51f0927
+  // Reflect, then XOR the end mask, as crc12() and crc16() do: the usual
+  // RefOut, XorOut order.
   if (reverseOut) crc = reverse8(crc);
+  crc ^= endmask;
   return crc;
 }
 
@@ -771,8 +774,9 @@ uint32_t crc32(const uint8_t *array, uint16_t length, const uint32_t polynome,
       }
     }
   }
-  crc ^= endmask;
+  // fixed in PicoMite 51f0927
   if (reverseOut) crc = reverse32(crc);
+  crc ^= endmask;
   return crc;
 }
 

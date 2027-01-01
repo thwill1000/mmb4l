@@ -51,6 +51,7 @@ add_test("test_power")
 add_test("test_window")
 add_test("test_fft_arguments")
 add_test("test_randomize")
+add_test("test_crc_end_masks")
 add_test("test_median")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
@@ -267,6 +268,13 @@ Sub test_randomize()
   On Error Skip 1
   Math Randomize -1
   assert_raw_error("valid is 0 to 4294967295")
+End Sub
+
+Sub test_crc_end_masks()
+  Const check$ = "123456789"
+  assert_int_equals(&hA1, Math(CRC8 check$, , &h31, 0, 0, 1, 1))
+  assert_int_equals(&hAE, Math(CRC8 check$, , &h31, 0, &h0F, 1, 1))
+  assert_int_equals(&hD202D277, Math(CRC32 check$, , &h04C11DB7, 0, &hFFFFFFFF, 1, 1))
 End Sub
 
 Sub test_correl()
