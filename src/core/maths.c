@@ -451,9 +451,13 @@ inline static void m_seedRand(MTRand* rand, unsigned long seed) {
    * from Line 25 of Table 1 in: Donald Knuth, "The Art of Computer
    * Programming," Vol. 2 (2nd Ed.) pp.102.
    */
-  rand->mt[0] = seed & 0xffffffff;
+  // fixed in PicoMite 4861a1a
+  // An all-zero state stays zero: a seed of 0 seeds as genRandLong()'s default.
+  rand->mt[0] = (seed & 0xffffffff) ? (seed & 0xffffffff) : 4357;
   for(rand->index=1; rand->index<STATE_VECTOR_LENGTH; rand->index++) {
-    rand->mt[rand->index] = (6069 * rand->mt[rand->index-1]) & 0xffffffff;
+    // fixed in PicoMite 2643d10
+    // Knuth's multiplier is 69069, as in the reference MT19937; 6069 was a typo.
+    rand->mt[rand->index] = (69069 * rand->mt[rand->index-1]) & 0xffffffff;
   }
 }
 
@@ -502,7 +506,9 @@ unsigned long genRandLong(MTRand* rand) {
  * Generates a pseudo-randomly generated double in the range [0..1].
  */
 MMFLOAT genRand(MTRand* rand) {
-  return((MMFLOAT)genRandLong(rand) / (unsigned long)0xffffffff);
+  // fixed in PicoMite 4861a1a
+  // 0 <= n < 1: dividing by 0xffffffff gave 1.0.
+  return((MMFLOAT)genRandLong(rand) / 4294967296.0);
 }
 
 MMFLOAT determinant(MMFLOAT **matrix,int size);
@@ -2107,11 +2113,15 @@ void cmd_math(void){
 
 		tp = checkstring(cmdline,  "RANDOMIZE");
 		if(tp) {
-			int i;
+			// fixed in PicoMite 4861a1a
+			// The generator takes a 32-bit seed: 0 to 4294967295; an int refused
+			// 2^31 and up.
+			int64_t i;
 			getargs(&tp,1, DELIM_COMMA);
-			if(argc==1)i = getinteger(argv[0]);
-			else i= mmtime_now_ns() / 1000; // time_us_32();
-			if(i < 0) error_throw_legacy("Number out of bounds");
+			if(argc==1)i = getint(argv[0], 0, 0xFFFFFFFFLL);
+			// fixed in PicoMite 9749c83
+			// The microseconds cut into an int were negative half of the time.
+			else i = (mmtime_now_ns() / 1000) & 0x7FFFFFFF;
 			if(g_myrand==NULL)g_myrand=(struct tagMTRand *)GetMemory(sizeof(struct tagMTRand));
 			seedRand(i);
 			return;

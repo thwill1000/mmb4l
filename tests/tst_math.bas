@@ -50,6 +50,7 @@ add_test("test_slice")
 add_test("test_power")
 add_test("test_window")
 add_test("test_fft_arguments")
+add_test("test_randomize")
 add_test("test_median")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
@@ -248,6 +249,24 @@ Sub test_fft_arguments()
   On Error Skip 1
   Math FFT Inverse complex!(), mag!()
   assert_raw_error("Argument 1 must be a 2 x n array")
+End Sub
+
+Sub test_randomize()
+  Math Randomize 4357
+  Local first! = Math(Rand)
+  assert_float_equals(3510405877 / 4294967296.0, first!, 1e-12)
+  assert_int_equals(1, first! >= 0 And first! < 1)
+
+  Math Randomize 0
+  assert_float_equals(3510405877 / 4294967296.0, Math(Rand), 1e-12)
+
+  Math Randomize 4294967295
+  Local x! = Math(Rand)
+  assert_int_equals(1, x! >= 0 And x! < 1)
+
+  On Error Skip 1
+  Math Randomize -1
+  assert_raw_error("valid is 0 to 4294967295")
 End Sub
 
 Sub test_correl()
