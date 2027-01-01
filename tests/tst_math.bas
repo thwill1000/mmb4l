@@ -49,6 +49,7 @@ add_test("test_insert")
 add_test("test_slice")
 add_test("test_power")
 add_test("test_window")
+add_test("test_fft_arguments")
 add_test("test_median")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
@@ -223,6 +224,30 @@ Sub test_fft_inverse()
   Math Fft Inverse dft!(), actual!())
 
   assert_float_equals(sin_amp2!(), actual!(), 1e-10)
+End Sub
+
+Sub test_fft_arguments()
+  Dim z1% = Math(C_CPLX 1, 2)
+
+  On Error Skip 1
+  Dim z2% = Math(C_ADD z1%)
+  assert_raw_error("Argument count")
+
+  Local signal!(array.new%(NUM_SAMPLES%))
+  Local mag!(array.new%(NUM_SAMPLES%))
+  On Error Skip 1
+  Math FFT Magnitude signal!()
+  assert_raw_error("Argument count")
+
+  Local invalid!(array.new%(3), array.new%(NUM_SAMPLES%))
+  On Error Skip 1
+  Math FFT sin_amp2!(), invalid!()
+  assert_raw_error("Argument 2 must be a 2 x n array")
+
+  Local complex!(array.new%(NUM_SAMPLES%), array.new%(2))
+  On Error Skip 1
+  Math FFT Inverse complex!(), mag!()
+  assert_raw_error("Argument 1 must be a 2 x n array")
 End Sub
 
 Sub test_correl()

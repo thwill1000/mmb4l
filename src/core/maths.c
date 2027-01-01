@@ -2411,22 +2411,33 @@ void fun_math(void){
 				targ=T_NBR;
 			} else if((tp=checkstring(&ep[2], "ADD"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				// The second argument is not optional: argv[2] would be a stale pointer.
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				fcplx x = caddf(getComplex(argv[0]), getComplex(argv[2]));
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "MUL"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				fcplx x = cmulf(getComplex(argv[0]), getComplex(argv[2]));
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "SUB"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				fcplx x = csubf(getComplex(argv[0]), getComplex(argv[2]));
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "DIV"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				fcplx x = cdivf(getComplex(argv[0]), getComplex(argv[2]));
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "POW"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				fcplx x=cpowf(getComplex(argv[0]),getComplex(argv[2]));
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "CONJ"))){
@@ -2486,10 +2497,14 @@ void fun_math(void){
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "CPLX"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				fcplx x = FCOMPLEX(getnumber(argv[0]), getnumber(argv[2]));
 				retComplex(x);
 			} else if((tp=checkstring(&ep[2], "POLAR"))){
 				getargs(&tp,3, DELIM_COMMA);
+				// fixed in PicoMite c1a5645
+				if(argc != 3) ERROR_ARGUMENT_COUNT;
 				MMFLOAT r=getnumber(argv[0]);
 				MMFLOAT theta=getnumber(argv[2])/ANGLE_CONVERSION;
 				MMFLOAT stheta=sin(theta)*r;
@@ -3205,6 +3220,9 @@ void cmd_FFT(const char *pp){
 	tp = checkstring(pp,  "MAGNITUDE");
 	if(tp) {
 		getargs(&tp,3, DELIM_COMMA);
+		// fixed in PicoMite c1a5645
+		// Both arguments are needed: argv[2] would be a stale pointer.
+		if(argc != 3) ERROR_ARGUMENT_COUNT;
 		card1=parsefloatrarray(argv[0],&a3float,1,1,dims, false);
 		card2=parsefloatrarray(argv[2],&a4float,2,1,dims, true);
 	    if(card1 !=card2)error_throw_legacy("Array size mismatch");
@@ -3223,6 +3241,9 @@ void cmd_FFT(const char *pp){
 	tp = checkstring(pp,  "PHASE");
 	if(tp) {
 		getargs(&tp,3, DELIM_COMMA);
+		// fixed in PicoMite c1a5645
+		// Both arguments are needed: argv[2] would be a stale pointer.
+		if(argc != 3) ERROR_ARGUMENT_COUNT;
 		card1=parsefloatrarray(argv[0],&a3float,1,1,dims, false);
 		card2=parsefloatrarray(argv[2],&a4float,2,1,dims, true);
 	    if(card1 !=card2)error_throw_legacy("Array size mismatch");
@@ -3241,7 +3262,13 @@ void cmd_FFT(const char *pp){
 	tp = checkstring(pp,  "INVERSE");
 	if(tp) {
 		getargs(&tp,3, DELIM_COMMA);
+		// fixed in PicoMite c1a5645
+		// Both arguments are needed: argv[2] would be a stale pointer.
+		if(argc != 3) ERROR_ARGUMENT_COUNT;
 		card1=parsefloatrarray(argv[0],&a4float,1,2,dims, false);
+		// fixed in PicoMite 9749c83
+		// A real and an imaginary part per element: the array is 2 x n.
+		if(dims[0] - mmb_options.base + 1 != 2) error_throw_legacy("Argument 1 must be a 2 x n array");
 		int size=dims[1] - mmb_options.base +1;
 		a1cplx=(cplx *)a4float;
 		card2=parsefloatrarray(argv[2],&a3float,2,1,dims, true);
@@ -3259,8 +3286,13 @@ void cmd_FFT(const char *pp){
 		return;
 	}
 	getargs(&pp,3, DELIM_COMMA);
+	// fixed in PicoMite c1a5645
+	if(argc != 3) ERROR_ARGUMENT_COUNT;
 	card1=parsefloatrarray(argv[0],&a3float,1,1,dims, false);
 	card2=parsefloatrarray(argv[2],&a4float,2,2,dims, true);
+	// fixed in PicoMite 9749c83
+	// A real and an imaginary part per element: the array is 2 x n.
+	if(dims[0] - mmb_options.base + 1 != 2) error_throw_legacy("Argument 2 must be a 2 x n array");
     a2cplx = (cplx *)a4float;
     if((dims[1] - mmb_options.base + 1) !=card1)error_throw_legacy("Array size mismatch");
     for(i=1;i<65536;i*=2){
