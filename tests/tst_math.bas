@@ -1,4 +1,4 @@
-' Copyright (c) 2021-2024 Thomas Hugo Williams
+' Copyright (c) 2021-2026 Thomas Hugo Williams
 ' License MIT <https://opensource.org/licenses/MIT>
 ' For MMBasic 5.07
 '
@@ -54,6 +54,8 @@ add_test("test_randomize")
 add_test("test_crc_end_masks")
 add_test("test_median")
 add_test("test_math_output_string_length")
+add_test("test_sinc_requires_2_points")
+add_test("test_shift_requires_u_only")
 
 If InStr(Mm.CmdLine$, "--base") Then run_tests() Else run_tests("--base=1")
 
@@ -421,4 +423,27 @@ Sub test_math_output_string_length()
   On Error Skip 1
   Local base64_size% = Math(Base64 Encode base64_input$, base64_out$(BASE%))
   assert_raw_error("Output exceeds string size")
+End Sub
+
+' Test MATH SINC validation: interpolation needs at least 2 input points
+Sub test_sinc_requires_2_points()
+  Local a!(array.new%(2))
+  Local y!(array.new%(2))
+  Local xout!(array.new%(4))
+  Local yout!(array.new%(4))
+  a!(BASE%) = 1.0
+  y!(BASE%) = 1.0
+  On Error Skip 1
+  Math SinC a!(), y!(), 1, 4, 3, 0.25, xout!(), yout!()
+  assert_raw_error("Interpolation needs at least 2 input points")
+End Sub
+
+' Test MATH SHIFT validation: 4th argument must be "U" only
+Sub test_shift_requires_u_only()
+  Local a%(array.new%(2))
+  Local b%(array.new%(2))
+  a%(BASE%) = 10
+  On Error Skip 1
+  Math Shift a%(), 5, b%(), N
+  assert_raw_error("Syntax")
 End Sub

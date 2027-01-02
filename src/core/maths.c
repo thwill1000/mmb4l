@@ -1242,6 +1242,9 @@ void cmd_math(void){
 			if(parsefloatrarray(argv[o], &a3float, 3, 1, NULL, true) < m) error_throw_legacy("Array size");
 			if(parsefloatrarray(argv[o + 2], &a4float, 4, 1, NULL, true) < m) error_throw_legacy("Array size");
 			if(m == n) sinc_filter(a1float, a2float, n, a3float, a4float, frequency, window);
+			// fixed in PicoMite d4deef9
+			// Interpolating needs two points; with one the outputs were left untouched.
+			else if(n < 2) error_throw_legacy("Interpolation needs at least 2 input points");
 			else sinc_filter_interpolate(a1float, a2float, n, m, a3float, a4float, frequency, window);
 			return;
 		}
@@ -1313,6 +1316,9 @@ void cmd_math(void){
 			int64_t *a1int=NULL, *a2int=NULL;
 			getargs(&tp, 7, DELIM_COMMA);
 			if(!(argc == 5 || argc==7)) error_throw_legacy("Argument count");
+			// fixed in PicoMite d4deef9
+			// The 4th argument can only be U; anything else was ignored.
+			if(argc==7 && !checkstring(argv[6], "U")) ERROR_SYNTAX;
 			card1=parseintegerarray(argv[0],&a1int,1,0, dims, false);
 		    evaluate(argv[2], &f, &i64, &s, &t, false);
 		    int shift=getint(argv[2], -63,63);
